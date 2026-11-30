@@ -1,0 +1,42 @@
+name: Branch policy
+
+on:
+    pull_request:
+        branches: [main, dev]
+        types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+    branch-policy:
+        name: branch-policy
+        runs-on: ubuntu-latest
+        steps:
+            - name: Vérifier la branche source
+              env:
+                  BASE: ${{ github.base_ref }}
+                  HEAD: ${{ github.head_ref }}
+              run: |
+                  echo "PR : $HEAD -> $BASE"
+
+                  MAIN_ALLOWED='^(dev|hotfix/[a-z0-9._-]+)$'
+                  DEV_ALLOWED='^(main|(feature|fix)/[a-z0-9._-]+)$'
+
+                  case "$BASE" in
+                    main)
+                      if [[ "$HEAD" =~ $MAIN_ALLOWED ]]; then
+                        echo "OK"
+                      else
+                        echo "::error::main n'accepte que des PR depuis dev ou hotfix/<nom> (reçu : $HEAD)"
+                        exit 1
+                      fi
+                      ;;
+                    dev)
+                      if [[ "$HEAD" =~ $DEV_ALLOWED ]]; then
+                        echo "OK"
+                      else
+                        echo "::error::dev n'accepte que des PR depuis feature/<nom>, fix/<nom> ou main (reçu : $HEAD). Noms en minuscules, chiffres, . _ -"
+                        exit 1
+                      fi
+                      ;;
+                  esac
