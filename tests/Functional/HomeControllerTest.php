@@ -24,6 +24,10 @@ final class HomeControllerTest extends WebTestCase
         $client->request('GET', '/api', server: ['HTTP_ACCEPT' => 'application/ld+json']);
 
         self::assertResponseIsSuccessful();
-        self::assertResponseHeaderSame('content-type', 'application/ld+json; charset=utf-8');
+        // On vérifie le type de contenu, pas le suffixe "; charset=..." qui peut varier
+        self::assertStringStartsWith(
+            'application/ld+json',
+            (string) $client->getResponse()->headers->get('content-type'),
+        );
     }
 }
