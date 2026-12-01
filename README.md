@@ -1,47 +1,46 @@
-# Leave Management API
+# Gestion des congés et absences
 
-REST API for managing employee leave and absences (CDA 26-01 project).
-It centralises leave requests, tracks their approval workflow, and gives HR
-a full view of requests and decision history.
+Application de gestion des congés et absences des salariés (projet CDA 26-01).
+Elle centralise les demandes d'absence, suit leur validation et donne aux RH
+une vue complète des demandes et de l'historique des décisions.
 
-Built with Symfony 8.1, API Platform 5 and PostgreSQL 16.
+Un seul projet Symfony regroupe l'API REST (API Platform) et l'interface web.
 
-> Front-end application: [CDA-26-01-Front-End](https://github.com/underfr/CDA-26-01-Front-End)
+Réalisé avec Symfony 8.1, API Platform 5 et MySQL 8.4.
 
-## Table of contents
+## Sommaire
 
-- [Features](#features)
-- [Prerequisites](#prerequisites)
+- [Fonctionnalités](#fonctionnalités)
+- [Prérequis](#prérequis)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [Database](#database)
-- [Running the API](#running-the-api)
-- [Authentication](#authentication)
-- [Running the front end](#running-the-front-end)
+- [Base de données](#base-de-données)
+- [Lancer l'application](#lancer-lapplication)
+- [Authentification](#authentification)
 - [Tests](#tests)
 - [Documentation](#documentation)
-- [Git workflow](#git-workflow)
+- [Workflow Git](#workflow-git)
 
-## Features
+## Fonctionnalités
 
-| Role | Capabilities |
+| Rôle | Actions possibles |
 |---|---|
-| Employee | Create, view, edit and cancel own leave requests (while pending) |
-| Manager | Approve or reject requests from their team, view decision history |
-| HR | Supervise all requests, manage absence types |
-| Admin | Manage user accounts and roles (no access to absences) |
+| Salarié | Créer, consulter, modifier et annuler ses propres demandes (tant qu'elles sont en attente) |
+| Manager | Valider ou refuser les demandes de son équipe, consulter l'historique des décisions |
+| RH | Superviser toutes les demandes, gérer les types d'absence |
+| Administrateur | Gérer les comptes et les rôles (aucun accès aux absences) |
 
-## Prerequisites
+## Prérequis
 
-| Tool | Version |
+| Outil | Version |
 |---|---|
-| PHP | 8.4 or higher, with `ctype`, `iconv`, `pdo_pgsql`, `openssl` extensions |
+| PHP | 8.4 ou supérieur, avec les extensions `ctype`, `iconv`, `pdo_mysql`, `openssl` |
 | Composer | 2.x |
-| Symfony CLI | latest — [installation guide](https://symfony.com/download) |
-| Docker + Docker Compose | to run PostgreSQL 16 |
-| Git | any recent version |
+| Symfony CLI | dernière version — [guide d'installation](https://symfony.com/download) |
+| MySQL | 8.4, en local (par exemple avec Laragon) **ou** avec Docker + Docker Compose |
+| Git | version récente |
 
-Check your environment:
+Vérifier l'environnement :
 
 ```bash
 symfony check:requirements
@@ -57,40 +56,61 @@ composer install
 
 ## Configuration
 
-The committed `.env` file only contains **default values**.
-Machine-specific values and secrets go in a `.env.local` file, which is git-ignored.
+Le fichier `.env` est versionné et ne contient **que des valeurs par défaut**.
+Les valeurs propres à chaque machine et les secrets vont dans un fichier `.env.local`, ignoré par Git.
 
-Create `.env.local` at the project root:
+Créer `.env.local` à la racine du projet :
 
 ```dotenv
-APP_SECRET=replace_with_a_random_string
-JWT_PASSPHRASE=replace_with_your_passphrase
+APP_SECRET=remplacer_par_une_chaine_aleatoire
+JWT_PASSPHRASE=remplacer_par_votre_passphrase
+DATABASE_URL="mysql://root:@127.0.0.1:3306/cda_absences?serverVersion=8.4.3&charset=utf8mb4"
 ```
 
-Generate a random `APP_SECRET`:
+> Utilisez un **nom de base dédié à ce projet** (par exemple `cda_absences`) : le nom par défaut `app`
+> est peut-être déjà utilisé par un autre projet Symfony sur votre machine.
+
+Générer un `APP_SECRET` aléatoire :
 
 ```bash
 php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
 ```
 
-> `DATABASE_URL` does not need to be set when using the Symfony CLI with Docker:
-> the CLI detects the database container and injects the connection URL automatically.
+### Clés JWT
 
-### JWT keys
-
-The API uses JWT authentication (LexikJWTAuthenticationBundle).
-Generate the key pair — it uses the `JWT_PASSPHRASE` defined in `.env.local`:
+L'API utilise une authentification par JWT (LexikJWTAuthenticationBundle).
+Générer la paire de clés — la commande utilise le `JWT_PASSPHRASE` défini dans `.env.local` :
 
 ```bash
-symfony console lexik:jwt:generate-keypair
+php bin/console lexik:jwt:generate-keypair
 ```
 
-The keys are created in `config/jwt/` (`private.pem`, `public.pem`).
-They are **git-ignored** and must never be committed.
+Les clés sont créées dans `config/jwt/` (`private.pem`, `public.pem`).
+Elles sont **ignorées par Git** et ne doivent jamais être commitées. Chaque développeur génère ses propres clés et sa propre passphrase.
 
-## Database
+> **Windows :** si la commande échoue avec `error:80000003:system library::No such process`,
+> OpenSSL ne trouve pas son fichier de configuration. Faites pointer `OPENSSL_CONF` vers le fichier
+> `openssl.cnf` fourni avec PHP, puis ouvrez un nouveau terminal :
+>
+> ```bash
+> setx OPENSSL_CONF "C:\chemin\vers\php\extras\ssl\openssl.cnf"
+> ```
 
-Start PostgreSQL, then create the schema:
+## Base de données
+
+Deux possibilités pour faire tourner MySQL 8.4.
+
+**MySQL en local (par exemple Laragon)** : démarrer MySQL, renseigner `DATABASE_URL` dans `.env.local`
+(voir [Configuration](#configuration)), puis créer la base et le schéma :
+
+```bash
+php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+**Docker** : ne pas renseigner `DATABASE_URL` dans `.env.local`. Le port MySQL est choisi au hasard
+par Docker ; la Symfony CLI le détecte et fournit l'URL de connexion automatiquement, à condition de
+lancer les commandes avec `symfony console` :
 
 ```bash
 docker compose up -d
@@ -98,49 +118,52 @@ symfony console doctrine:database:create --if-not-exists
 symfony console doctrine:migrations:migrate --no-interaction
 ```
 
-### Fixtures and demo accounts
+### Fixtures et comptes de démonstration
 
-Load the demo data (users of each role, absence types, requests with various statuses):
+Charger les données de démonstration (comptes de chaque rôle, types d'absence, demandes de statuts variés) :
 
 ```bash
-symfony console doctrine:fixtures:load --no-interaction
+php bin/console doctrine:fixtures:load --no-interaction
 ```
 
-> ⚠️ This command **purges** the database before loading the fixtures.
+> ⚠️ Cette commande **vide** la base avant de charger les fixtures.
 
-| Role | Email | Password |
+| Rôle | Email | Mot de passe |
 |---|---|---|
-| Admin | `admin@example.com` | `password` |
-| HR | `hr@example.com` | `password` |
+| Administrateur | `admin@example.com` | `password` |
+| RH | `hr@example.com` | `password` |
 | Manager | `manager@example.com` | `password` |
-| Employee | `employee@example.com` | `password` |
+| Salarié | `employee@example.com` | `password` |
 
-These accounts are **demo data only** and must never be used in production.
+Ces comptes sont **uniquement des données de démonstration** et ne doivent jamais être utilisés en production.
 
-## Running the API
+## Lancer l'application
 
 ```bash
 symfony serve -d
 ```
 
+L'API et l'interface web sont servies par le même serveur :
+
 | URL | Description |
 |---|---|
-| `https://127.0.0.1:8000/api` | API entry point |
-| `https://127.0.0.1:8000/api/docs` | OpenAPI documentation (Swagger UI) |
+| `https://127.0.0.1:8000/` | Interface web |
+| `https://127.0.0.1:8000/api` | Point d'entrée de l'API |
+| `https://127.0.0.1:8000/api/docs` | Documentation OpenAPI (Swagger UI) |
 
-Stop the server and the database:
+Arrêter le serveur (et la base si elle tourne avec Docker) :
 
 ```bash
 symfony server:stop
 docker compose down
 ```
 
-## Authentication
+## Authentification
 
-Get a token by sending your credentials:
+### Obtenir un token
 
 ```http
-POST /api/login_check
+POST /api/login
 Content-Type: application/json
 
 {
@@ -149,64 +172,108 @@ Content-Type: application/json
 }
 ```
 
-Then send the token in the `Authorization` header of every request:
+Réponse `200 OK` :
+
+```json
+{ "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..." }
+```
+
+Seule la méthode `POST` est acceptée sur `/api/login` (toute autre méthode renvoie `405`).
+
+### Utiliser le token
+
+Envoyer le token dans l'en-tête `Authorization` de chaque requête :
 
 ```http
 Authorization: Bearer <token>
 ```
 
-| Status | Meaning |
-|---|---|
-| `401 Unauthorized` | Missing, invalid or expired token |
-| `403 Forbidden` | Authenticated, but not allowed to access this resource |
+Routes publiques : `/api/login` et `/api/docs`. Toutes les autres routes `/api` exigent un token valide.
 
-## Running the front end
+### Durée de vie du token
 
-See the [front-end repository README](https://github.com/underfr/CDA-26-01-Front-End).
-The API must be running before starting the front end.
+Un token est valable **1 heure** (`token_ttl: 3600` dans `config/packages/lexik_jwt_authentication.yaml`).
+Il n'y a pas de *refresh token* : à l'expiration, l'utilisateur doit se reconnecter.
+
+Cette durée limite le temps pendant lequel un token volé reste utilisable, tout en restant
+confortable pour des tâches RH courtes.
+
+Le token est **signé, pas chiffré** : son contenu (rôles, email, expiration) est lisible par tous,
+mais il ne peut pas être modifié sans invalider la signature. Ne jamais y mettre de donnée sensible.
+
+### Comptes désactivés
+
+Un compte désactivé (`isActive = false`) ne peut pas se connecter. La vérification est faite par
+`App\Security\UserChecker` sur les deux firewalls :
+
+- à la connexion, **après** la vérification du mot de passe : un mauvais mot de passe ne révèle jamais qu'un compte est désactivé ;
+- à chaque requête sur l'API : un utilisateur désactivé alors qu'il détient un token encore valide est refusé immédiatement.
+
+### Rôles
+
+| Rôle | Signification | Hérite de |
+|---|---|---|
+| `ROLE_USER` | Salarié — attribué à **tous** les utilisateurs par `User::getRoles()` | — |
+| `ROLE_MANAGER` | Manager d'une équipe | `ROLE_USER` |
+| `ROLE_HR` | Responsable RH | `ROLE_USER` |
+| `ROLE_ADMIN` | Administrateur des comptes | — |
+
+> ⚠️ Comme tous les utilisateurs ont `ROLE_USER`, l'administrateur l'a aussi. Les endpoints liés aux
+> absences doivent exclure explicitement l'administrateur : `is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')`.
+
+### Réponses d'erreur
+
+| Code | Message | Cause |
+|---|---|---|
+| `401` | `Invalid credentials.` | Email inconnu ou mot de passe incorrect |
+| `401` | `This account is deactivated.` | Identifiants corrects, mais compte désactivé |
+| `401` | `JWT Token not found` | Pas d'en-tête `Authorization` |
+| `401` | `Invalid JWT Token` | Token modifié ou mal formé |
+| `401` | `Expired JWT Token` | Token plus ancien que sa durée de vie |
+| `403` | — | Utilisateur connecté, mais son rôle n'autorise pas l'action |
+| `405` | — | Mauvaise méthode HTTP (par exemple `GET /api/login`) |
 
 ## Tests
 
-Create the test database once:
+Lancer les tests :
 
 ```bash
-symfony console doctrine:database:create --env=test --if-not-exists
-symfony console doctrine:migrations:migrate --env=test --no-interaction
+php bin/phpunit
 ```
 
-Run the test suite:
+Les tests unitaires (`tests/Unit/`) n'ont pas besoin de base de données.
 
-```bash
-symfony php bin/phpunit
-```
+> En environnement `test`, Symfony **ne lit pas** `.env.local`. Si des tests ont besoin de la base,
+> placer `DATABASE_URL` dans un fichier `.env.test.local` (ignoré par Git). Le suffixe `_test` est
+> ajouté automatiquement au nom de la base (`cda_absences_test`).
 
-Tests also run automatically with **GitHub Actions** on every push and pull request
-targeting `dev` and `main` — see [`.github/workflows/`](.github/workflows/).
+Les tests sont aussi lancés automatiquement par **GitHub Actions** à chaque push et pull request
+vers `dev` et `main` — voir [`.github/workflows/`](.github/workflows/).
 
 ## Documentation
 
-| Document | Location |
+| Document | Emplacement |
 |---|---|
-| UML class diagram | [`docs/uml/`](docs/uml/) |
-| Data model (MCD / MLD) | [`docs/data-model/`](docs/data-model/) |
-| Business rules | [`docs/business-rules.md`](docs/business-rules.md) |
-| Rights matrix | [`docs/rights-matrix.md`](docs/rights-matrix.md) |
-| Test plan | [`docs/test-plan.md`](docs/test-plan.md) |
-| Project report | [`docs/report.pdf`](docs/report.pdf) |
-| Bruno API collection | [`docs/bruno/`](docs/bruno/) |
+| Diagramme de classes UML | [`docs/uml/`](docs/uml/) |
+| Modèle de données (MCD / MLD) | [`docs/data-model/`](docs/data-model/) |
+| Règles métier | [`docs/business-rules.md`](docs/business-rules.md) |
+| Matrice des droits | [`docs/rights-matrix.md`](docs/rights-matrix.md) |
+| Plan de tests | [`docs/test-plan.md`](docs/test-plan.md) |
+| Mémoire de synthèse | [`docs/report.pdf`](docs/report.pdf) |
+| Collection Bruno | [`bruno/`](bruno/) |
 
-To use the Bruno collection, open the `docs/bruno/` folder in [Bruno](https://www.usebruno.com/),
-select the `local` environment, then run the **Login** request first.
+Pour utiliser la collection Bruno, ouvrir le dossier `bruno/` dans [Bruno](https://www.usebruno.com/),
+sélectionner l'environnement `local`, puis lancer d'abord la requête **Login**.
 
-## Git workflow
+## Workflow Git
 
-| Branch | Purpose |
+| Branche | Rôle |
 |---|---|
-| `main` | Stable, release-ready code |
-| `dev` | Integration branch |
-| `feature/*` | One branch per feature, merged into `dev` through a reviewed pull request |
+| `main` | Code stable, prêt à être livré |
+| `dev` | Branche d'intégration |
+| `feature/*` | Une branche par fonctionnalité, fusionnée dans `dev` par une pull request relue |
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+Les messages de commit suivent la convention [Conventional Commits](https://www.conventionalcommits.org/fr/)
 (`feat:`, `fix:`, `docs:`, `test:`…).
 
-Never commit secrets, JWT keys or `.env.local`.
+Ne jamais commiter de secrets, de clés JWT ni le fichier `.env.local`.
