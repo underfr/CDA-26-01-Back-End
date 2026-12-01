@@ -1,0 +1,22 @@
+{#
+    Page 404 personnalisée (surcharge du template de TwigBundle).
+    En dev, Symfony affiche sa page de debug à la place : prévisualiser via /_error/404.
+#}
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable{% endblock %}
+
+{% block body %}
+    <section class="hero bg-base-100 rounded-box shadow-sm">
+        <div class="hero-content text-center py-16">
+            <div class="max-w-md">
+                <p class="text-7xl font-bold text-primary">404</p>
+                <h1 class="text-2xl font-bold mt-4">Page introuvable</h1>
+                <p class="py-6 text-base-content/80">
+                    Cette page n'existe pas, ou pas encore.
+                </p>
+                <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}
