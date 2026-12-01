@@ -92,6 +92,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * Null when the user has no manager: their requests are then handled by HR.
      */
     #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?self $manager = null;
 
     public function __construct()
