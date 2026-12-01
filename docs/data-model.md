@@ -124,3 +124,38 @@ Le solde restant (`acquired − taken`, BR-81) est calculé, pas stocké.
 - AS-02 : pas de demi-journées → `days_count`, `acquired` et `taken` sont des entiers.
 - AS-05 : une demande à cheval sur deux années est comptée sur l'année de sa date de début.
 - AS-08 : un compte désactivé garde ses demandes PENDING (aucun impact sur le schéma).
+
+## 7. Schémas (MCD / MLD)
+
+Source Looping : [`merise/mcdmld.loo`](merise/mcdmld.loo).
+
+### MCD
+
+| Association | Côté 0,n / 0,1 | Côté 1,1 | Clé étrangère dans le MLD |
+|---|---|---|---|
+| manage (réflexive) | user, manager (0,n) | user, salarié (0,1) | `user.manager_id` (nullable) |
+| submit | user (0,n) | absence (1,1) | `absence.employee_id` |
+| categorize | absence_type (0,n) | absence (1,1) | `absence.absence_type_id` |
+| concern | absence (0,n) | decision (1,1) | `decision.absence_id` |
+| make | user (0,n) | decision (1,1) | `decision.decided_by_id` |
+| hold | user (0,n) | leave_balance (1,1) | `leave_balance.user_id` |
+| cover | absence_type (0,n) | leave_balance (1,1) | `leave_balance.absence_type_id` |
+
+### MLD
+
+Notation : `id` = clé primaire, `#` = clé étrangère.
+
+```text
+user (id, email, roles, password, first_name, last_name, is_active, created_at, #manager_id)
+absence_type (id, code, label, deducts_from_balance, is_active)
+absence (id, start_date, end_date, days_count, comment, status, created_at, updated_at,
+         #employee_id, #absence_type_id)
+decision (id, outcome, comment, decided_at, #absence_id, #decided_by_id)
+leave_balance (id, year, acquired, taken, #user_id, #absence_type_id)
+```
+
+Contraintes d'unicité : `user (email)`, `absence_type (code)`, `leave_balance (user_id, absence_type_id, year)`.
+
+### Cohérence avec les migrations
+
+Le MLD décrit le modèle cible. La migration actuelle (`Version20261201085056`) crée `user` et `absence_type` ; `absence` et `decision` arrivent avec DATA-2, `leave_balance` avec DATA-4.
