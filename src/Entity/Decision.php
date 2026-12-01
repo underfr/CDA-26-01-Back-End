@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Entity;
+
+use App\Enum\DecisionOutcome;
+use App\Repository\DecisionRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * Approval or rejection of an absence request by a manager or HR.
+ *
+ * Immutable (BR-39): everything is set in the constructor and there are no setters.
+ * The author and the date are set by the server (BR-38).
+ */
+#[ORM\Entity(repositoryClass: DecisionRepository::class)]
+class Decision
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'decisions')]
+    #[ORM\JoinColumn(nullable: false)]
+    private Absence $absence;
+
+    /**
+     * Manager or HR officer who made the decision.
+     */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $decidedBy;
+
+    #[ORM\Column(length: 20, enumType: DecisionOutcome::class)]
+    private DecisionOutcome $outcome;
+
+    /**
+     * Required when the request is rejected (BR-37, checked by the decision service).
+     */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $comment;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $decidedAt;
+
+    public function __construct(Absence $absence, User $decidedBy, DecisionOutcome $outcome, ?string $comment = null)
+    {
+        $this->absence = $absence;
+        $this->decidedBy = $decidedBy;
+        $this->outcome = $outcome;
+        $this->comment = $comment;
+        $this->decidedAt = new \DateTimeImmutable();
+        $absence->addDecision($this);
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getAbsence(): Absence
+    {
+        return $this->absence;
+    }
+
+    public function getDecidedBy(): User
+    {
+        return $this->decidedBy;
+    }
+
+    public function getOutcome(): DecisionOutcome
+    {
+        return $this->outcome;
+    }
+
+    public function getComment(): ?string
+    {
+        return $this->comment;
+    }
+
+    public function getDecidedAt(): \DateTimeImmutable
+    {
+        return $this->decidedAt;
+    }
+}
