@@ -1,0 +1,31 @@
+{#
+    Header complet : logo + onglets + bouton de connexion.
+
+    Usage :
+        {{ include('components/header/header.html.twig') }}
+        {{ include('components/header/header.html.twig', { tabs: mes_onglets }) }}
+
+    Paramètres (optionnels) :
+        tabs : liste de { label, href } — par défaut les onglets principaux de l'application
+#}
+{% set tabs = tabs|default([
+    { label: 'Employé', href: '/employee' },
+    { label: 'Manager', href: '/manager' },
+    { label: 'RH', href: '/hr' },
+]) %}
+
+<header class="bg-base-100 shadow-sm">
+    <div class="navbar max-w-6xl mx-auto px-4 gap-4">
+        <div class="navbar-start">
+            {{ include('components/header/_brand.html.twig') }}
+        </div>
+
+        <div class="navbar-center">
+            {{ include('components/header/_nav_tabs.html.twig', { tabs: tabs }) }}
+        </div>
+
+        <div class="navbar-end">
+            {{ include('components/header/_auth_button.html.twig') }}
+        </div>
+    </div>
+</header>

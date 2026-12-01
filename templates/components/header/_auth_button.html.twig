@@ -1,0 +1,10 @@
+{#
+    Bouton Connexion / Déconnexion selon l'utilisateur courant (app.user).
+    Les routes /login et /logout seront créées avec l'issue d'authentification :
+    remplacer alors les URL par path('app_login') / path('app_logout').
+#}
+{% if app.user %}
+    <a href="/logout" class="btn btn-outline btn-sm">Déconnexion</a>
+{% else %}
+    <a href="/login" class="btn btn-primary btn-sm">Connexion</a>
+{% endif %}
