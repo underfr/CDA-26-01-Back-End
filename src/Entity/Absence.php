@@ -25,7 +25,9 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\DecisionInput;
 use App\State\AbsenceDecisionProcessor;
 use App\State\AbsenceCancelProcessor;
-
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Response as OpenApiResponse;
 /**
  * Absence request submitted by an employee.
  *
@@ -38,7 +40,13 @@ use App\State\AbsenceCancelProcessor;
         new GetCollection(
             security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')",
             order: ['startDate' => 'DESC'],
+            openapi: new OpenApiOperation(
+                summary: 'Lists the absence requests the user may see',
+                description: "Employee: their own requests. Manager: their own and their team's. HR: every request. "
+                ."Administrator: 403.\n\nNewest first. `?employee={id}` keeps one person's requests.",
+            ),
             parameters: [
+                // ?employee={id}: only that person's requests, within what the user may see ("My requests")
                 'employee' => new QueryParameter(filter: new ExactFilter()),
                 'status' => new QueryParameter(filter: new ExactFilter()),
                 'absenceType' => new QueryParameter(filter: new IriFilter()),
@@ -47,8 +55,24 @@ use App\State\AbsenceCancelProcessor;
                 'order[:property]' => new QueryParameter(filter: new SortFilter(), properties: ['startDate', 'createdAt']),
             ],
         ),
-        new Get(security: "is_granted('ABSENCE_VIEW', object)"),
-        new Post(security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')", processor: AbsenceSubmitProcessor::class),
+        new Get(
+            security: "is_granted('ABSENCE_VIEW', object)",
+            openapi: new OpenApiOperation(
+                summary: 'Shows an absence request',
+                description: "Allowed for the author, the author's manager and HR; 403 for anyone else.",
+            ),
+        ),
+        new Post(
+            security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')",
+            processor: AbsenceSubmitProcessor::class,
+            openapi: new OpenApiOperation(
+                summary: 'Submits an absence request',
+                description: 'The author is the logged-in user and the request starts as PENDING; '
+                .'the number of working days is computed by the server. Administrator: 403.'
+                ."\n\n422 when a field is invalid (`violations`) or a business rule is broken: start date in the past, "
+                .'end date before start date, inactive type, no working day, overlap with a pending or approved request.',
+            ),
+        ),
         new Post(
             uriTemplate: '/absences/{id}/decision',
             read: true,
@@ -57,6 +81,15 @@ use App\State\AbsenceCancelProcessor;
             input: DecisionInput::class,
             denormalizationContext: ['groups' => ['decision:write']],
             processor: AbsenceDecisionProcessor::class,
+            openapi: new OpenApiOperation(
+                summary: 'Approves or rejects a pending request',
+                description: "Allowed for the author's manager and HR, never on one's own request (403). "
+                .'A comment is required to reject (422). Returns the updated request.',
+                responses: [
+                    404 => new OpenApiResponse('Unknown request'),
+                    409 => new OpenApiResponse('The request has already been processed'),
+                ],
+            ),
         ),
         new Post(
             uriTemplate: '/absences/{id}/cancel',
@@ -66,6 +99,12 @@ use App\State\AbsenceCancelProcessor;
             input: false,
             security: "is_granted('ABSENCE_CANCEL', object)",
             processor: AbsenceCancelProcessor::class,
+            openapi: new OpenApiOperation(
+                summary: 'Cancels a request',
+                description: 'The author cancels their request unless it is approved; HR cancels any request (403 otherwise). '
+                .'422 when the request is already rejected or cancelled. No request body.',
+                responses: [404 => new OpenApiResponse('Unknown request')],
+            ),
         ),
     ],
     normalizationContext: ['groups' => ['absence:read']],
@@ -90,6 +129,7 @@ class Absence
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
     #[Groups(['absence:read', 'absence:write'])]
+    #[ApiProperty(example: '/api/absence_types/1')]
     private ?AbsenceType $absenceType = null;
 
     /**
@@ -99,6 +139,7 @@ class Absence
     #[Assert\NotNull]
     #[Groups(['absence:read', 'absence:write'])]
     #[Context([DateTimeNormalizer::FORMAT_KEY => 'Y-m-d'])]
+    #[ApiProperty(example: '2027-02-08', openapiContext: ['format' => 'date'])]
     private ?\DateTimeImmutable $startDate = null;
 
     /**
@@ -109,6 +150,7 @@ class Absence
     #[Assert\GreaterThanOrEqual(propertyPath: 'startDate', message: 'The end date cannot be before the start date.')]
     #[Groups(['absence:read', 'absence:write'])]
     #[Context([DateTimeNormalizer::FORMAT_KEY => 'Y-m-d'])]
+    #[ApiProperty(example: '2027-02-09', openapiContext: ['format' => 'date'])]
     private ?\DateTimeImmutable $endDate = null;
 
     /**
@@ -121,6 +163,7 @@ class Absence
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     #[Groups(['absence:read', 'absence:write'])]
+    #[ApiProperty(example: 'Winter holidays')]
     private ?string $comment = null;
 
     #[ORM\Column(length: 20, enumType: AbsenceStatus::class)]
