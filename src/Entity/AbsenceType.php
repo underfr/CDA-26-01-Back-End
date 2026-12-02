@@ -6,9 +6,17 @@ use App\Repository\AbsenceTypeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\TypeInfo\Type\BuiltinType;
+use Symfony\Component\TypeInfo\TypeIdentifier;
 
 /**
  * Kind of absence an employee can request (paid leave, RTT, sick leave...).
@@ -18,20 +26,47 @@ use ApiPlatform\Metadata\GetCollection;
  */
 #[ORM\Entity(repositoryClass: AbsenceTypeRepository::class)]
 #[UniqueEntity("code")]
-#[ApiResource(operations: [new Get(), new GetCollection()])]
+#[ApiResource(
+    operations: [
+        // Any logged-in user reads the types; ?isActive=true keeps the ones offered in the request form (BR-73)
+        new GetCollection(
+            parameters: [
+                'isActive' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'isActive',
+                    nativeType: new BuiltinType(TypeIdentifier::BOOL),
+                    castToNativeType: true,
+                ),
+            ],
+        ),
+        new Get(),
+        // HR only (BR-70). No Delete operation: a type is deactivated, never deleted (BR-72)
+        new Post(
+            security: "is_granted('ROLE_HR')",
+            denormalizationContext: ['groups' => ['absence_type:create', 'absence_type:write']],
+        ),
+        new Patch(security: "is_granted('ROLE_HR')"),
+    ],
+    normalizationContext: ['groups' => ['absence_type:read']],
+    denormalizationContext: ['groups' => ['absence_type:write']],
+)]
 class AbsenceType
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['absence_type:read'])]
     private ?int $id = null;
 
     /**
-     * Short unique identifier, e.g. "PAID_LEAVE".
+     * Short unique identifier, e.g. "PAID_LEAVE" (BR-71). Set on creation only: the front end
+     * and the payroll export rely on it, while the label may change.
      */
     #[ORM\Column(length: 20, unique: true)]
     #[Assert\Length(max: 20)]
     #[Assert\NotBlank]
+    #[Assert\Regex(pattern: '/^[A-Z][A-Z0-9_]*$/', message: 'The code must contain only uppercase letters, digits and underscores, e.g. PAID_LEAVE.')]
+    #[Groups(['absence_type:read', 'absence_type:create'])]
     private ?string $code = null;
 
     /**
@@ -39,19 +74,23 @@ class AbsenceType
      */
     #[ORM\Column(length: 100)]
     #[Assert\Length(max: 100)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Groups(['absence_type:read', 'absence_type:write'])]
     private ?string $label = null;
 
     /**
      * Whether approved requests of this type are deducted from the leave balance.
      */
     #[ORM\Column]
+    #[Groups(['absence_type:read', 'absence_type:write'])]
     private bool $deductsFromBalance = false;
 
     /**
      * False when the type can no longer be chosen for new requests.
      */
     #[ORM\Column]
+    #[Groups(['absence_type:read', 'absence_type:write'])]
+    #[ApiProperty(readable: true)] // read through isActive(): without this, API Platform only sees a property named "active"
     private bool $isActive = true;
 
     public function getId(): ?int
