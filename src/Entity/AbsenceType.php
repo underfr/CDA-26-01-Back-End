@@ -17,6 +17,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\TypeInfo\Type\BuiltinType;
 use Symfony\Component\TypeInfo\TypeIdentifier;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 
 /**
  * Kind of absence an employee can request (paid leave, RTT, sick leave...).
@@ -30,6 +31,10 @@ use Symfony\Component\TypeInfo\TypeIdentifier;
     operations: [
         // Any logged-in user reads the types; ?isActive=true keeps the ones offered in the request form (BR-73)
         new GetCollection(
+            openapi: new OpenApiOperation(
+                summary: 'Lists the absence types',
+                description: 'Any logged-in user. `?isActive=true` keeps the types that can be requested.',
+            ),
             parameters: [
                 'isActive' => new QueryParameter(
                     filter: new ExactFilter(),
@@ -39,13 +44,25 @@ use Symfony\Component\TypeInfo\TypeIdentifier;
                 ),
             ],
         ),
-        new Get(),
+        new Get(openapi: new OpenApiOperation(summary: 'Shows an absence type')),
         // HR only (BR-70). No Delete operation: a type is deactivated, never deleted (BR-72)
         new Post(
             security: "is_granted('ROLE_HR')",
             denormalizationContext: ['groups' => ['absence_type:create', 'absence_type:write']],
+            openapi: new OpenApiOperation(
+                summary: 'Creates an absence type (HR)',
+                description: 'HR only (403). The code is unique and made of uppercase letters, digits and underscores, '
+                .'e.g. PAID_LEAVE (422 otherwise); it cannot be changed afterwards.',
+            ),
         ),
-        new Patch(security: "is_granted('ROLE_HR')"),
+        new Patch(
+            security: "is_granted('ROLE_HR')",
+            openapi: new OpenApiOperation(
+                summary: 'Updates an absence type (HR)',
+                description: 'HR only (403). Changes the label, deductsFromBalance or isActive; the code cannot be changed. '
+                .'A type is never deleted: set isActive to false so it is no longer offered.',
+            ),
+        ),
     ],
     normalizationContext: ['groups' => ['absence_type:read']],
     denormalizationContext: ['groups' => ['absence_type:write']],
@@ -67,6 +84,7 @@ class AbsenceType
     #[Assert\NotBlank]
     #[Assert\Regex(pattern: '/^[A-Z][A-Z0-9_]*$/', message: 'The code must contain only uppercase letters, digits and underscores, e.g. PAID_LEAVE.')]
     #[Groups(['absence_type:read', 'absence_type:create'])]
+    #[ApiProperty(example: 'REMOTE_TRAINING')]
     private ?string $code = null;
 
     /**
@@ -76,6 +94,7 @@ class AbsenceType
     #[Assert\Length(max: 100)]
     #[Assert\NotBlank(normalizer: 'trim')]
     #[Groups(['absence_type:read', 'absence_type:write'])]
+    #[ApiProperty(example: 'Remote training')]
     private ?string $label = null;
 
     /**

@@ -10,6 +10,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Response as OpenApiResponse;
 
 /**
  * Approval or rejection of an absence request by a manager or HR.
@@ -32,6 +34,12 @@ use ApiPlatform\Metadata\Link;
             ],
             order: ['decidedAt' => 'ASC'],
             paginationEnabled: false,
+            openapi: new OpenApiOperation(
+                summary: 'Lists the decisions taken on a request',
+                description: "Oldest first. Same access as the request: the author, the author's manager and HR "
+                .'(403 otherwise).',
+                responses: [404 => new OpenApiResponse('Unknown request')],
+            ),
         ),
     ],
     normalizationContext: ['groups' => ['decision:read']],
