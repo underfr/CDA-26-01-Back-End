@@ -6,6 +6,7 @@ use App\Enum\DecisionOutcome;
 use App\Repository\DecisionRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
  * Approval or rejection of an absence request by a manager or HR.
@@ -33,6 +34,7 @@ class Decision
     private User $decidedBy;
 
     #[ORM\Column(length: 20, enumType: DecisionOutcome::class)]
+    #[Groups(['absence:read'])]
     private DecisionOutcome $outcome;
 
     /**
@@ -40,9 +42,11 @@ class Decision
      */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
+    #[Groups(['absence:read'])]
     private ?string $comment;
 
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private \DateTimeImmutable $decidedAt;
 
     public function __construct(Absence $absence, User $decidedBy, DecisionOutcome $outcome, ?string $comment = null)
