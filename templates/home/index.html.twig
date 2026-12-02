@@ -1,28 +1,124 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Mes demandes{% endblock %}
 
 {% block importmap %}{{ importmap(['app', 'home']) }}{% endblock %}
 
 {% block body %}
-    {# assets/home.js bascule entre les trois états #}
-    <section class="card bg-base-100 shadow-sm" data-home>
-        <div class="card-body">
-            <div data-state="loading" class="flex items-center gap-3">
-                <span class="loading loading-spinner loading-sm"></span>
-                <span>Chargement…</span>
-            </div>
+    {# Page « Mes demandes » : assets/home.js remplit la liste et bascule entre les états #}
+    <div data-home>
+        <div data-state="loading" class="flex items-center gap-3">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Chargement…</span>
+        </div>
 
-            <div data-state="ready" hidden>
-                <h1 class="card-title text-2xl">Bonjour <span data-first-name></span></h1>
-                <p class="text-base-content/70" data-manager hidden>Votre manager : <span data-manager-name></span></p>
-            </div>
-
-            <div data-state="error" hidden>
-                <div role="alert" class="alert alert-error alert-soft">
-                    <span data-error-message></span>
-                </div>
+        <div data-state="error" hidden>
+            <div role="alert" class="alert alert-error alert-soft">
+                <span data-error-message></span>
             </div>
         </div>
-    </section>
+
+        <div data-state="admin" hidden>
+            <div role="alert" class="alert alert-info alert-soft">
+                <span>Le compte administrateur ne pose pas d'absences.</span>
+            </div>
+        </div>
+
+        <div data-state="ready" class="grid gap-6 lg:grid-cols-3" hidden>
+            <section class="card bg-base-100 shadow-sm self-start">
+                <form class="card-body" data-request-form novalidate>
+                    <h2 class="card-title">Nouvelle demande</h2>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-form-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-form-success hidden>
+                        <span>Demande envoyée, en attente de validation.</span>
+                    </div>
+
+                    <fieldset class="fieldset">
+                        <label class="label" for="absenceType">Type d'absence</label>
+                        <select class="select w-full" id="absenceType" name="absenceType" required>
+                            <option value="" disabled selected>Choisir un type</option>
+                        </select>
+                        <p class="text-error text-sm" data-field-error="absenceType" hidden></p>
+
+                        <label class="label mt-2" for="startDate">Du</label>
+                        <input class="input w-full" type="date" id="startDate" name="startDate" required>
+                        <p class="text-error text-sm" data-field-error="startDate" hidden></p>
+
+                        <label class="label mt-2" for="endDate">Au (inclus)</label>
+                        <input class="input w-full" type="date" id="endDate" name="endDate" required>
+                        <p class="text-error text-sm" data-field-error="endDate" hidden></p>
+
+                        <label class="label mt-2" for="comment">Commentaire (facultatif)</label>
+                        <textarea class="textarea w-full" id="comment" name="comment" rows="3" maxlength="255"></textarea>
+                        <p class="text-error text-sm" data-field-error="comment" hidden></p>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <span class="loading loading-spinner loading-sm" data-form-loading hidden></span>
+                        Envoyer la demande
+                    </button>
+                </form>
+            </section>
+
+            <section class="card bg-base-100 shadow-sm self-start lg:col-span-2">
+                <div class="card-body">
+                    <h1 class="card-title text-2xl">Mes demandes</h1>
+                    <p class="text-sm text-base-content/70" data-manager hidden>
+                        Validées par votre manager : <span data-manager-name></span>
+                    </p>
+
+                    <p class="py-6 text-center text-base-content/70" data-empty hidden>Aucune demande pour le moment.</p>
+
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Période</th>
+                                <th>Jours ouvrés</th>
+                                <th>Statut</th>
+                                <th><span class="sr-only">Actions</span></th>
+                            </tr>
+                            </thead>
+                            <tbody data-request-list></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# Une ligne du tableau, clonée par assets/home.js pour chaque demande #}
+        <template data-request-row>
+            <tr>
+                <td data-type></td>
+                <td class="whitespace-nowrap"><span data-start></span> → <span data-end></span></td>
+                <td data-days></td>
+                <td>
+                    <span class="badge badge-soft" data-status></span>
+                    <p class="text-xs text-base-content/70 mt-1" data-reason hidden></p>
+                </td>
+                <td class="text-right">
+                    <button type="button" class="btn btn-ghost btn-xs text-error" data-cancel hidden>Annuler</button>
+                </td>
+            </tr>
+        </template>
+
+        <dialog class="modal" data-cancel-dialog>
+            <div class="modal-box">
+                <h3 class="text-lg font-bold">Annuler cette demande ?</h3>
+                <p class="py-4" data-cancel-summary></p>
+                <div role="alert" class="alert alert-error alert-soft" data-cancel-error hidden></div>
+                <div class="modal-action">
+                    <form method="dialog">
+                        <button class="btn">Retour</button>
+                    </form>
+                    <button type="button" class="btn btn-error" data-cancel-confirm>Annuler la demande</button>
+                </div>
+            </div>
+            <form method="dialog" class="modal-backdrop">
+                <button>Fermer</button>
+            </form>
+        </dialog>
+    </div>
 {% endblock %}

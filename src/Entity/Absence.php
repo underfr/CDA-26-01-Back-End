@@ -39,6 +39,7 @@ use App\State\AbsenceCancelProcessor;
             security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')",
             order: ['startDate' => 'DESC'],
             parameters: [
+                'employee' => new QueryParameter(filter: new ExactFilter()),
                 'status' => new QueryParameter(filter: new ExactFilter()),
                 'absenceType' => new QueryParameter(filter: new IriFilter()),
                 'startDate' => new QueryParameter(filter: new DateFilter()),

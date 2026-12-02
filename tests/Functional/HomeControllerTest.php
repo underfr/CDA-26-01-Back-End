@@ -16,6 +16,10 @@ final class HomeControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-home] [data-state="loading"]');
+        self::assertSelectorExists('form[data-request-form] select[name="absenceType"]');
+        self::assertSelectorExists('form[data-request-form] input[name="startDate"][type="date"]');
+        self::assertSelectorExists('form[data-request-form] input[name="endDate"][type="date"]');
+        self::assertSelectorExists('table [data-request-list]');
         // The user's part of the header is hidden until the profile is loaded
         self::assertSelectorExists('header [data-user-only][hidden] [data-logout]');
     }
