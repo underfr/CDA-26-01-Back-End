@@ -10,8 +10,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\State\MeProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
+use ApiPlatform\Metadata\ApiProperty;
+use App\State\UserPasswordHasherProcessor;
+use App\Validator\ValidManager;
 /**
  * Application account: employee, manager, HR officer or administrator.
  *
@@ -20,37 +26,66 @@ use Symfony\Component\Serializer\Attribute\Groups;
  * A user may report to a manager, who handles their absence requests.
  * Accounts are deactivated rather than deleted, so their absence history is kept.
  *
- * API exposure: only GET /api/me (the current user, see MeProvider).
- * Serialized fields belong to the "user:me" group; the password and plainPassword
- * are never part of any read group, so they never appear in a response.
+ * API exposure:
+ * - GET /api/me: the current user, for any logged-in user (see MeProvider);
+ * - GET, POST and PATCH on /api/users: account management, administrator only.
+ *   There is no DELETE operation: an account is deactivated with isActive = false.
+ *
+ * Serialization groups:
+ * - "user:me" and "user:read" decide what is returned, "user:write" what is accepted;
+ * - plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;
+ * - $password belongs to no group, so it is never returned nor accepted.
+ *
+ * The manager is always exchanged as an IRI (/api/users/{id}), never as an
+ * embedded object, so the management chain is not exposed and no account can
+ * be created through it.
  */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity('email')]
-#[Assert\Expression('this.getManager() !== this', message: 'A user cannot be their own manager.')]
+#[ValidManager]
 #[ApiResource(
     operations: [
+        new Get(
+            security: "is_granted('ROLE_ADMIN')",
+            
+        ),
         new Get(
             uriTemplate: '/me',
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             normalizationContext: ['groups' => ['user:me']],
             provider: MeProvider::class,
         ),
+        new GetCollection(
+            security: "is_granted('ROLE_ADMIN')",
+        ),
+        new Post(
+            security: "is_granted('ROLE_ADMIN')",
+            validationContext: ['groups' => ['Default', 'user:create']],
+            processor: UserPasswordHasherProcessor::class,
+        ),
+        new Patch(
+            security: "is_granted('ROLE_ADMIN')",
+            processor: UserPasswordHasherProcessor::class,
+        ),
     ],
+    normalizationContext: ['groups' => ['user:read']],
+    denormalizationContext: ['groups' => ['user:write']],
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['user:me'])]
+    #[Groups(['user:me', 'user:read'])]
+    
     private ?int $id = null;
 
     /**
      * Login identifier, unique and stored in lowercase.
      */
-    #[Groups(['user:me'])]
+    #[Groups(['user:me', 'user:read','user:write'])]
     #[ORM\Column(length: 180)]
     #[Assert\Email]
     #[Assert\NotBlank]
@@ -67,7 +102,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         'ROLE_MANAGER',
         'ROLE_HR'
     ], multiple: true)]
-    #[Groups(['user:me'])]
+    #[Groups(['user:me', 'user:read','user:write'])]
     private array $roles = [];
 
     /**
@@ -83,30 +118,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[Assert\NotBlank(groups: ['user:create'])]
     #[Assert\Length(min: 8)]
+    #[Groups(['user:write'])]
     private ?string $plainPassword = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
-    #[Groups(['user:me'])]
+    #[Groups(['user:me', 'user:read','user:write'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
-    #[Groups(['user:me'])]
+    #[Groups(['user:me', 'user:read','user:write'])]
     private ?string $lastName = null;
 
     /**
      * False when the account is deactivated (used instead of deleting it).
      */
     #[ORM\Column]
+    #[Groups(['user:read','user:write'])]
+    #[ApiProperty(readable: true)] // the getter is isActive(), which Symfony does not link to this property on its own
     private bool $isActive = true;
 
     /**
      * Set once in the constructor; there is no setter.
      */
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private \DateTimeImmutable $createdAt;
 
     /**
@@ -115,6 +154,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    #[Groups(['user:read','user:write'])]
+    #[ApiProperty(readableLink: false, writableLink: false)]
     private ?self $manager = null;
 
     public function __construct()
