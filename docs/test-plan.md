@@ -250,6 +250,8 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 | FT-37 | BR-65 | Nominal | ADM, puis le compte modifié | `PATCH /api/users/{id}`, puis `POST /api/login` | {"isActive": false} | 200, isActive = false, autres champs inchangés ; connexion refusée (401 « This account is deactivated. ») | OK | Vérifié avec curl |
 | FT-38 | BR-65 | Erreur | ADM | `DELETE /api/users/{id}` | Compte existant | 405 | OK | Vérifié avec curl |
 | FT-39 | BR-66, BR-67 | Erreur | ADM | `PATCH /api/users/{id}` | manager = un compte RH, puis un manager qui crée une boucle | 422, violation sur manager | OK | Vérifié avec curl |
+| FT-40 | AS-11 | Erreur | ADM | `PATCH /api/users/{id}` | Son propre compte, {"isActive": false} | 403 « An administrator cannot deactivate their own account or remove their own ROLE_ADMIN. » | OK | Vérifié avec curl |
+| FT-41 | AS-11 | Erreur | ADM | `PATCH /api/users/{id}` | Son propre compte, {"roles": []} | 403, ROLE_ADMIN conservé | OK | Vérifié avec curl |
 
 ### 3.2 Complémentaire
 
@@ -360,6 +362,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | AS-08 | Compte désactivé : demandes PENDING conservées | FT-28, RV-04 |
 | AS-09 | Valideur évalué au moment de la décision | UT-VO-21 |
 | AS-10 | Fuseau horaire Europe/Paris pour « aujourd'hui » | UT-AR-13 |
+| AS-11 | L'administrateur ne peut ni désactiver son propre compte ni retirer son propre ROLE_ADMIN | FT-40, FT-41 |
 
 **Résultat : 81 règles et hypothèses, 81 couvertes, 0 non couverte(s).**
 
@@ -382,16 +385,16 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 |
 | `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 |
 | `MeProvider` | API-0 | 2 | 0 | 2 | 0 |
-| Tests fonctionnels (Bruno) | — | 39 | 28 | 11 | 0 |
+| Tests fonctionnels (Bruno) | — | 41 | 28 | 13 | 0 |
 | Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **135** | **104** | **31** | **0** |
+| **Total** |  | **137** | **104** | **33** | **0** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
 | Nominal | 47 |
 | Limite | 24 |
-| Erreur | 60 |
-| Socle | 114 |
+| Erreur | 62 |
+| Socle | 116 |
 | Complémentaire | 17 |
 
 ---
@@ -424,6 +427,7 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | UT-US-05 / 06 | Ajouté | 02/12/2026 | Couvrir l'absence de blocage avant le mot de passe et les utilisateurs non App\Entity\User |
 | UT-ME-01 / 02, FT-34 / 35 | Ajouté | 02/12/2026 | Endpoint GET /api/me (API-0), absent du plan initial |
 | FT-36 à 39 | Ajouté | 02/12/2026 | Création, désactivation, suppression refusée et manager invalide vérifiés de bout en bout (SEC-5) |
+| AS-11, FT-40 / 41 | Ajouté | 02/12/2026 | Décision d'équipe : l'administrateur ne peut ni se désactiver ni retirer son propre ROLE_ADMIN, pour ne pas bloquer la gestion des comptes |
 
 ### Conclusion
 
@@ -438,4 +442,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | 01/12/2026 | — | Création du plan : 88 tests unitaires, 33 tests fonctionnels, 4 vérifications de revue de code |
 | 02/12/2026 | SEC-1 | UT-US-03 / 04 : contrôle déplacé dans checkPostAuth() (pas d'énumération de comptes) ; ajout d'UT-US-05 et UT-US-06 |
 | 02/12/2026 | API-0 | Ajout d'UT-ME-01 / 02 (MeProvider) et de FT-34 / 35 (GET /api/me) ; synthèse mise à jour (UT-US-05 / 06 en OK) |
-| 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 39 |
+| 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 41 et de l'hypothèse AS-11 |

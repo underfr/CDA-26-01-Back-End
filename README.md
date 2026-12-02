@@ -316,6 +316,8 @@ Seuls les champs envoyés sont modifiés. Le compte ne peut plus se connecter (v
   et n'est jamais renvoyé. Au `PATCH`, il est facultatif : sans lui, le mot de passe ne change pas.
 - `manager` : envoyé et renvoyé sous forme d'IRI (`/api/users/{id}`). Le manager doit être actif et avoir
   `ROLE_MANAGER`, sans créer de boucle hiérarchique ; un administrateur n'a pas de manager. Sinon : `422`.
+- Un administrateur ne peut ni désactiver son propre compte ni retirer son propre `ROLE_ADMIN` (`403`) :
+  la gestion des comptes ne peut pas se retrouver bloquée.
 - `Content-Type` : `application/ld+json` pour `POST`, `application/merge-patch+json` pour `PATCH`
   (sinon `415`).
 
