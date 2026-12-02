@@ -138,8 +138,10 @@
 |---|---|---|---|---|---|---|---|
 | UT-US-01 | BR-64 | Nominal | Nouveau User | new User() | isActive() = true, getCreatedAt() entre avant et après l'appel | OK|  |
 | UT-US-02 | — | Nominal | Rôle de base | new User() sans rôle | getRoles() contient ROLE_USER | OK |  |
-| UT-US-03 | BR-65 | Erreur | Connexion d'un compte désactivé | isActive = false | checkPreAuth() lève CustomUserMessageAccountStatusException | À faire |  |
-| UT-US-04 | BR-65 | Nominal | Connexion d'un compte actif | isActive = true | Aucune exception | À faire |  |
+| UT-US-03 | BR-65 | Erreur | Connexion d'un compte désactivé | isActive = false | checkPostAuth() lève CustomUserMessageAccountStatusException, message « This account is deactivated. » | OK |  |
+| UT-US-04 | BR-65 | Nominal | Connexion d'un compte actif | isActive = true | checkPostAuth() ne lève aucune exception | OK |  |
+| UT-US-05 | BR-65 | Limite | Pas de blocage avant la vérification du mot de passe | isActive = false | checkPreAuth() ne lève aucune exception (pas d'énumération de comptes) | OK |  |
+| UT-US-06 | — | Limite | Utilisateur qui n'est pas un App\Entity\User | InMemoryUser | checkPostAuth() ne lève aucune exception | OK |  |
 | UT-AB-01 | BR-01 | Nominal | Nouvelle Absence | new Absence() | Statut PENDING, createdAt renseigné | À faire |  |
 
 ### 2.7 `UserPasswordHasherProcessor` — SEC-5
@@ -307,7 +309,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-62 | Prénom et nom obligatoires, ≤ 50 caractères | FT-20 |
 | BR-63 | Mot de passe haché, jamais renvoyé, ≥ 8 caractères | UT-PW-01 à 03, FT-21 |
 | BR-64 | Nouveau compte actif, date de création fixée | UT-US-01 |
-| BR-65 | Pas de suppression de compte ; compte désactivé = pas de connexion | UT-US-03, UT-US-04, FT-03 |
+| BR-65 | Pas de suppression de compte ; compte désactivé = pas de connexion | UT-US-03 à 05, FT-03 |
 | BR-66 | Manager actif et ROLE_MANAGER | UT-MG-01, UT-MG-03, UT-MG-04 |
 | BR-67 | Pas son propre manager, pas de boucle | UT-MG-05 à 07 |
 | BR-68 | L'administrateur n'a pas de manager et n'en est pas un | UT-MG-08 |
@@ -359,21 +361,21 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 9 | 0 | 0 |
 | `DecisionService` | API-6 / TEST-3 | 8 | 8 | 0 | 0 |
 | `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 21 | 0 | 0 |
-| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 5 | 5 | 0 | 0 |
+| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 3 | 4 | 0 |
 | `UserPasswordHasherProcessor` | SEC-5 | 4 | 4 | 0 | 0 |
 | `ValidManagerValidator` | SEC-5 | 8 | 8 | 0 | 0 |
 | `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 |
 | `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 |
 | Tests fonctionnels (Bruno) | — | 33 | 33 | 0 | 0 |
 | Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **125** | **125** | **0** | **0** |
+| **Total** |  | **127** | **123** | **4** | **0** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
 | Nominal | 43 |
-| Limite | 22 |
+| Limite | 24 |
 | Erreur | 56 |
-| Socle | 104 |
+| Socle | 106 |
 | Complémentaire | 17 |
 
 ---
@@ -415,3 +417,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | Date | PR | Modification |
 |---|---|---|
 | 01/12/2026 | — | Création du plan : 88 tests unitaires, 33 tests fonctionnels, 4 vérifications de revue de code |
+| 02/12/2026 | SEC-1 | UT-US-03 / 04 : contrôle déplacé dans checkPostAuth() (pas d'énumération de comptes) ; ajout d'UT-US-05 et UT-US-06 |
