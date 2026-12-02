@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Entity;
+
+use App\Enum\AbsenceStatus;
+use App\Repository\AbsenceRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * Absence request submitted by an employee.
+ *
+ * Created as PENDING (BR-01). Its status only changes through the status
+ * transition service (BR-08). A request is never deleted, it is cancelled.
+ */
+#[ORM\Entity(repositoryClass: AbsenceRepository::class)]
+class Absence
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    /**
+     * Author of the request: always the logged-in user, set by the server (BR-10).
+     */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $employee = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull]
+    private ?AbsenceType $absenceType = null;
+
+    /**
+     * First day of the absence, inclusive.
+     */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull]
+    private ?\DateTimeImmutable $startDate = null;
+
+    /**
+     * Last day of the absence, inclusive. Cannot be before the start date (BR-12).
+     */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'startDate', message: 'The end date cannot be before the start date.')]
+    private ?\DateTimeImmutable $endDate = null;
+
+    /**
+     * Number of working days, computed by the server (BR-16). Whole days only (AS-02).
+     */
+    #[ORM\Column]
+    private ?int $daysCount = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $comment = null;
+
+    #[ORM\Column(length: 20, enumType: AbsenceStatus::class)]
+    private AbsenceStatus $status = AbsenceStatus::Pending;
+
+    /**
+     * Set once in the constructor; there is no setter.
+     */
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    /**
+     * Date of the last status change. Null until the request is processed.
+     */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    /**
+     * Decision history, oldest first.
+     *
+     * @var Collection<int, Decision>
+     */
+    #[ORM\OneToMany(targetEntity: Decision::class, mappedBy: 'absence')]
+    #[ORM\OrderBy(['decidedAt' => 'ASC'])]
+    private Collection $decisions;
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+        $this->decisions = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getEmployee(): ?User
+    {
+        return $this->employee;
+    }
+
+    public function setEmployee(User $employee): static
+    {
+        $this->employee = $employee;
+
+        return $this;
+    }
+
+    public function getAbsenceType(): ?AbsenceType
+    {
+        return $this->absenceType;
+    }
+
+    public function setAbsenceType(AbsenceType $absenceType): static
+    {
+        $this->absenceType = $absenceType;
+
+        return $this;
+    }
+
+    public function getStartDate(): ?\DateTimeImmutable
+    {
+        return $this->startDate;
+    }
+
+    public function setStartDate(\DateTimeImmutable $startDate): static
+    {
+        $this->startDate = $startDate;
+
+        return $this;
+    }
+
+    public function getEndDate(): ?\DateTimeImmutable
+    {
+        return $this->endDate;
+    }
+
+    public function setEndDate(\DateTimeImmutable $endDate): static
+    {
+        $this->endDate = $endDate;
+
+        return $this;
+    }
+
+    public function getDaysCount(): ?int
+    {
+        return $this->daysCount;
+    }
+
+    public function setDaysCount(int $daysCount): static
+    {
+        $this->daysCount = $daysCount;
+
+        return $this;
+    }
+
+    public function getComment(): ?string
+    {
+        return $this->comment;
+    }
+
+    public function setComment(?string $comment): static
+    {
+        $this->comment = $comment;
+
+        return $this;
+    }
+
+    public function getStatus(): AbsenceStatus
+    {
+        return $this->status;
+    }
+
+    /**
+     * Only AbsenceStatusTransition calls this (BR-08): it checks the transition and gives the date.
+     */
+    public function setStatus(AbsenceStatus $status, \DateTimeImmutable $changedAt): static
+    {
+        $this->status = $status;
+        $this->updatedAt = $changedAt;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    /**
+     * @return Collection<int, Decision>
+     */
+    public function getDecisions(): Collection
+    {
+        return $this->decisions;
+    }
+
+    /**
+     * Called by the Decision constructor to keep both sides of the relation in sync.
+     */
+    public function addDecision(Decision $decision): static
+    {
+        $this->decisions->add($decision);
+
+        return $this;
+    }
+}

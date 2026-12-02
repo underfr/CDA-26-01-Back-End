@@ -37,5 +37,8 @@ jobs:
             - name: Install dependencies
               run: composer install --no-interaction --no-progress --prefer-dist
 
+            - name: Build Tailwind CSS
+              run: php bin/console tailwind:build
+
             - name: Run PHPUnit
               run: php bin/phpunit --testdox

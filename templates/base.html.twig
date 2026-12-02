@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr" data-theme="corporate">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Accueil{% endblock %} · Gestion des congés</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>📅</text></svg>">
         {% block stylesheets %}
         {% endblock %}
 
         {% block javascripts %}
+            {# Une page peut ajouter son propre point d'entrée : importmap(['app', 'ma_page']) #}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
@@ -17,7 +20,15 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="min-h-screen flex flex-col bg-base-200">
+        {% block header %}{{ include('components/header/header.html.twig') }}{% endblock %}
+
+        <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+            {{ include('components/flashes.html.twig') }}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        {% block footer %}{{ include('components/footer.html.twig') }}{% endblock %}
     </body>
 </html>

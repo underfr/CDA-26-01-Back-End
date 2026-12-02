@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* daisyUI est fourni en fichiers .mjs (pas de Node) : Tailwind ne doit pas les scanner */
+@source not "./daisyui{,*}.mjs";
+
+@plugin "./daisyui.mjs" {
+    themes: corporate --default, dark --prefersdark;
+}

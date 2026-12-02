@@ -1,0 +1,10 @@
+{#
+    Logo + nom de l'application, renvoie vers l'accueil.
+
+    Paramètres (optionnels) :
+        name : texte affiché à côté du logo
+#}
+<a href="{{ path('app_home') }}" class="btn btn-ghost text-xl gap-2">
+    <span aria-hidden="true">📅</span>
+    <span class="hidden sm:inline">{{ name|default('Gestion des congés') }}</span>
+</a>
