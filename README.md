@@ -193,6 +193,33 @@ Routes publiques : `/api/login`, `/api/docs` et le point d'entrée `/api`. Toute
 > Le point d'entrée `/api` liste les ressources disponibles. Il est public car `/api/docs`, déjà public,
 > décrit l'intégralité de l'API : il ne révèle aucune information supplémentaire.
 
+### Utilisateur connecté
+
+Après la connexion, le front récupère le profil de l'utilisateur avec son token :
+
+```http
+GET /api/me
+Authorization: Bearer <token>
+```
+
+Réponse `200 OK` :
+
+```json
+{
+  "id": 8,
+  "email": "e1@example.com",
+  "roles": ["ROLE_USER"],
+  "firstName": "Emma",
+  "lastName": "Moreau",
+  "managerName": "Manon Leroy"
+}
+```
+
+- `roles` contient toujours `ROLE_USER`, même si aucun rôle n'est enregistré en base.
+- `managerName` vaut `null` quand l'utilisateur n'a pas de manager.
+- Le mot de passe n'est jamais renvoyé.
+- Sans token : `401`.
+
 ### Durée de vie du token
 
 Un token est valable **1 heure** (`token_ttl: 3600` dans `config/packages/lexik_jwt_authentication.yaml`).
