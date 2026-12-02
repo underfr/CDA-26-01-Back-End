@@ -7,7 +7,7 @@ use App\Enum\AbsenceStatus;
 /**
  * Thrown when an absence request is moved to a status its current status does not allow (BR-06, BR-07).
  */
-class InvalidStatusTransitionException extends \DomainException
+class InvalidStatusTransitionException extends BusinessRuleException
 {
     public function __construct(AbsenceStatus $from, AbsenceStatus $to)
     {
