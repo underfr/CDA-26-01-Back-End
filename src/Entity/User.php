@@ -8,7 +8,10 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
-
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use App\State\MeProvider;
+use Symfony\Component\Serializer\Attribute\Groups;
 /**
  * Application account: employee, manager, HR officer or administrator.
  *
@@ -16,22 +19,38 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * they are allowed to do; ROLE_USER (employee) is always granted.
  * A user may report to a manager, who handles their absence requests.
  * Accounts are deactivated rather than deleted, so their absence history is kept.
+ *
+ * API exposure: only GET /api/me (the current user, see MeProvider).
+ * Serialized fields belong to the "user:me" group; the password and plainPassword
+ * are never part of any read group, so they never appear in a response.
  */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity('email')]
 #[Assert\Expression('this.getManager() !== this', message: 'A user cannot be their own manager.')]
+#[ApiResource(
+    operations: [
+        new Get(
+            uriTemplate: '/me',
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            normalizationContext: ['groups' => ['user:me']],
+            provider: MeProvider::class,
+        ),
+    ],
+)]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:me'])]
     private ?int $id = null;
 
     /**
      * Login identifier, unique and stored in lowercase.
      */
+    #[Groups(['user:me'])]
     #[ORM\Column(length: 180)]
     #[Assert\Email]
     #[Assert\NotBlank]
@@ -48,6 +67,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         'ROLE_MANAGER',
         'ROLE_HR'
     ], multiple: true)]
+    #[Groups(['user:me'])]
     private array $roles = [];
 
     /**
@@ -68,11 +88,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
+    #[Groups(['user:me'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
+    #[Groups(['user:me'])]
     private ?string $lastName = null;
 
     /**
@@ -130,7 +152,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return (string) $this->email;
     }
 
-    /**
+        /**
+     * Also used by the serializer for GET /api/me, so the response always
+     * contains ROLE_USER even when the stored roles are empty.
+     *
      * @see UserInterface
      *
      * @return list<string> The stored roles plus ROLE_USER, without duplicates
@@ -247,5 +272,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->manager = $manager;
 
         return $this;
+    }
+
+        /**
+     * Manager's full name, exposed in GET /api/me instead of the manager itself.
+     *
+     * Serializing $manager directly would expose the whole management chain
+     * (each manager's email, roles and own manager). The front end only needs a name.
+     *
+     * @return string|null "First Last", or null when the user has no manager
+     */
+    #[Groups(['user:me'])]
+    public function getManagerName(): ?string
+    {
+        if (null === $this->manager) {
+            return null;
+        }
+
+        return $this->manager->getFirstName().' '.$this->manager->getLastName();
     }
 }
