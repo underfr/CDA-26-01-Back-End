@@ -18,6 +18,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use ApiPlatform\Metadata\ApiProperty;
 use App\State\UserPasswordHasherProcessor;
 use App\Validator\ValidManager;
+
 /**
  * Application account: employee, manager, HR officer or administrator.
  *
@@ -49,7 +50,7 @@ use App\Validator\ValidManager;
     operations: [
         new Get(
             security: "is_granted('ROLE_ADMIN')",
-            
+
         ),
         new Get(
             uriTemplate: '/me',
@@ -67,7 +68,10 @@ use App\Validator\ValidManager;
         ),
         new Patch(
             security: "is_granted('ROLE_ADMIN')",
+            securityPostDenormalize: "object.getId() != user.getId() or (object.isActive() and 'ROLE_ADMIN' in object.getRoles())",
+            securityPostDenormalizeMessage: 'An administrator cannot deactivate their own account or remove their own ROLE_ADMIN.',
             processor: UserPasswordHasherProcessor::class,
+
         ),
     ],
     normalizationContext: ['groups' => ['user:read']],
@@ -79,13 +83,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\GeneratedValue]
     #[ORM\Column]
     #[Groups(['user:me', 'user:read'])]
-    
+
     private ?int $id = null;
 
     /**
      * Login identifier, unique and stored in lowercase.
      */
-    #[Groups(['user:me', 'user:read','user:write'])]
+    #[Groups(['user:me', 'user:read', 'user:write'])]
     #[ORM\Column(length: 180)]
     #[Assert\Email]
     #[Assert\NotBlank]
@@ -102,7 +106,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         'ROLE_MANAGER',
         'ROLE_HR'
     ], multiple: true)]
-    #[Groups(['user:me', 'user:read','user:write'])]
+    #[Groups(['user:me', 'user:read', 'user:write'])]
     private array $roles = [];
 
     /**
@@ -124,20 +128,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
-    #[Groups(['user:me', 'user:read','user:write'])]
+    #[Groups(['user:me', 'user:read', 'user:write'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\Length(max: 50)]
     #[Assert\NotBlank(normalizer: 'trim')] // Rejects whitespace-only values
-    #[Groups(['user:me', 'user:read','user:write'])]
+    #[Groups(['user:me', 'user:read', 'user:write'])]
     private ?string $lastName = null;
 
     /**
      * False when the account is deactivated (used instead of deleting it).
      */
     #[ORM\Column]
-    #[Groups(['user:read','user:write'])]
+    #[Groups(['user:read', 'user:write'])]
     #[ApiProperty(readable: true)] // the getter is isActive(), which Symfony does not link to this property on its own
     private bool $isActive = true;
 
@@ -154,7 +158,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
-    #[Groups(['user:read','user:write'])]
+    #[Groups(['user:read', 'user:write'])]
     #[ApiProperty(readableLink: false, writableLink: false)]
     private ?self $manager = null;
 
@@ -193,7 +197,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return (string) $this->email;
     }
 
-        /**
+    /**
      * Also used by the serializer for GET /api/me, so the response always
      * contains ROLE_USER even when the stored roles are empty.
      *
@@ -315,7 +319,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-        /**
+    /**
      * Manager's full name, exposed in GET /api/me instead of the manager itself.
      *
      * Serializing $manager directly would expose the whole management chain
@@ -330,6 +334,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             return null;
         }
 
-        return $this->manager->getFirstName().' '.$this->manager->getLastName();
+        return $this->manager->getFirstName() . ' ' . $this->manager->getLastName();
     }
 }
