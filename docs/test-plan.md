@@ -150,10 +150,10 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-PW-01 | BR-63 | Nominal | Création avec un mot de passe | plainPassword = "Secret123" | password = valeur renvoyée par le hasher ; hasher appelé 1 fois | À faire |  |
-| UT-PW-02 | BR-63 | Nominal | Mot de passe en clair effacé | plainPassword = "Secret123" | Après traitement, plainPassword = null | À faire |  |
-| UT-PW-03 | BR-63 | Limite | Mise à jour sans mot de passe | plainPassword = null, password déjà haché | Hasher jamais appelé, password inchangé | À faire |  |
-| UT-PW-04 | — | Nominal | Délégation à la persistance | Utilisateur valide | Le processor de persistance décoré est appelé 1 fois | À faire |  |
+| UT-PW-01 | BR-63 | Nominal | Création avec un mot de passe | plainPassword = "Secret123" | password = valeur renvoyée par le hasher ; hasher appelé 1 fois | OK |  |
+| UT-PW-02 | BR-63 | Nominal | Mot de passe en clair effacé | plainPassword = "Secret123" | Après traitement, plainPassword = null | OK |  |
+| UT-PW-03 | BR-63 | Limite | Mise à jour sans mot de passe | plainPassword = null, password déjà haché | Hasher jamais appelé, password inchangé | OK |  |
+| UT-PW-04 | — | Nominal | Délégation à la persistance | Utilisateur valide | Le processor de persistance décoré est appelé 1 fois | OK |  |
 
 ### 2.8 `ValidManagerValidator` — SEC-5
 
@@ -161,14 +161,14 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-MG-01 | BR-66 | Nominal | Manager valide | Manager actif avec ROLE_MANAGER | Aucune violation | À faire |  |
-| UT-MG-02 | BR-32 | Limite | Pas de manager | manager = null | Aucune violation | À faire |  |
-| UT-MG-03 | BR-66 | Erreur | Manager désactivé | Manager avec isActive = false | 1 violation | À faire |  |
-| UT-MG-04 | BR-66 | Erreur | Manager sans le rôle | Manager sans ROLE_MANAGER | 1 violation | À faire |  |
-| UT-MG-05 | BR-67 | Erreur | Être son propre manager | A.manager = A | 1 violation | À faire |  |
-| UT-MG-06 | BR-67 | Erreur | Boucle directe | B manage A ; on affecte A comme manager de B | 1 violation | À faire |  |
-| UT-MG-07 | BR-67 | Limite | Boucle indirecte | B manage A, C manage B ; on affecte A comme manager de C | 1 violation | À faire |  |
-| UT-MG-08 | BR-68 | Erreur | L'administrateur a un manager | Utilisateur ROLE_ADMIN avec un manager | 1 violation | À faire |  |
+| UT-MG-01 | BR-66 | Nominal | Manager valide | Manager actif avec ROLE_MANAGER | Aucune violation | OK |  |
+| UT-MG-02 | BR-32 | Limite | Pas de manager | manager = null | Aucune violation | OK |  |
+| UT-MG-03 | BR-66 | Erreur | Manager désactivé | Manager avec isActive = false | 1 violation | OK |  |
+| UT-MG-04 | BR-66 | Erreur | Manager sans le rôle | Manager sans ROLE_MANAGER | 1 violation | OK |  |
+| UT-MG-05 | BR-67 | Erreur | Être son propre manager | A.manager = A | 1 violation | OK |  |
+| UT-MG-06 | BR-67 | Erreur | Boucle directe | B manage A ; on affecte A comme manager de B | 1 violation | OK |  |
+| UT-MG-07 | BR-67 | Limite | Boucle indirecte | B manage A, C manage B ; on affecte A comme manager de C | 1 violation | OK |  |
+| UT-MG-08 | BR-68 | Erreur | L'administrateur a un manager | Utilisateur ROLE_ADMIN avec un manager | 1 violation | OK |  |
 
 ### 2.9 `LeaveBalanceService` — API-9 / TEST-5 *(complémentaire)*
 
@@ -217,7 +217,7 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 |---|---|---|---|---|---|---|---|---|
 | FT-01 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/absences` | — | 401 | À faire |  |
 | FT-02 | BR-100 | Erreur | Token expiré ou modifié | `GET /api/absences` | — | 401 | À faire |  |
-| FT-03 | BR-65 | Erreur | — | `POST /api/login` | Compte désactivé des fixtures | 401, connexion refusée | À faire |  |
+| FT-03 | BR-65 | Erreur | — | `POST /api/login` | Compte désactivé des fixtures | 401, connexion refusée | OK | Vérifié avec curl (E5) |
 | FT-04 | BR-11 | Erreur | E1 | `POST /api/absences` | Sans endDate | 422, violation sur endDate | À faire |  |
 | FT-05 | BR-11 | Limite | E1 | `POST /api/absences` | Commentaire de 256 caractères | 422, violation sur comment | À faire |  |
 | FT-06 | BR-15 | Erreur | E1 | `POST /api/absences` | Période qui chevauche une demande APPROVED de E1 | 422 | À faire |  |
@@ -232,10 +232,10 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 | FT-15 | BR-52 | Nominal | M1 | `GET /api/absences` | Fixtures | Uniquement les demandes de M1, E1 et E2 | À faire |  |
 | FT-16 | BR-53 | Nominal | HR1 | `GET /api/absences` | Fixtures | Toutes les demandes | À faire |  |
 | FT-17 | BR-54, BR-69 | Erreur | ADM | `GET /api/absences` | Fixtures | 403 | À faire |  |
-| FT-18 | BR-60, BR-101 | Erreur | E1 | `POST /api/users` | Compte valide | 403 | À faire |  |
-| FT-19 | BR-61 | Erreur | ADM | `POST /api/users` | Email déjà utilisé | 422, violation sur email | À faire |  |
-| FT-20 | BR-62, AS-07 | Erreur | ADM | `POST /api/users` | firstName = "   ", mot de passe de 7 caractères | 422, 2 violations | À faire |  |
-| FT-21 | BR-63 | Nominal | ADM | `GET /api/users/{id}` | Compte existant | 200, aucun champ password ni plainPassword | À faire |  |
+| FT-18 | BR-60, BR-101 | Erreur | E1 | `POST /api/users` | Compte valide | 403 | OK | Vérifié avec curl |
+| FT-19 | BR-61 | Erreur | ADM | `POST /api/users` | Email déjà utilisé | 422, violation sur email | OK | Vérifié avec curl |
+| FT-20 | BR-62, AS-07 | Erreur | ADM | `POST /api/users` | firstName = "   ", mot de passe de 7 caractères | 422, 2 violations | OK | Vérifié avec curl |
+| FT-21 | BR-63 | Nominal | ADM | `GET /api/users/{id}` | Compte existant | 200, aucun champ password ni plainPassword | OK | Vérifié avec curl |
 | FT-22 | BR-70, BR-101 | Erreur | E1 | `POST /api/absence_types` | Type valide | 403 | À faire |  |
 | FT-23 | BR-71 | Erreur | HR1 | `POST /api/absence_types` | code = "paid leave" | 422, violation sur code | À faire |  |
 | FT-24 | BR-72 | Erreur | HR1 | `DELETE /api/absence_types/{id}` | Type existant | 405 | À faire |  |
@@ -246,6 +246,10 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 | FT-29 | BR-105 | Erreur | E1 | `Requête qui provoque une erreur serveur` | APP_ENV=prod | Ni trace, ni SQL, ni chemin de fichier dans la réponse | À faire |  |
 | FT-34 | BR-63 | Nominal | E1 | `GET /api/me` | Fixtures | 200 : id, email, roles, firstName, lastName, managerName ; ni password ni plainPassword | OK | Vérifié avec curl |
 | FT-35 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/me` | — | 401 « JWT Token not found » | OK | Vérifié avec curl |
+| FT-36 | BR-63 | Nominal | ADM, puis le nouveau compte | `POST /api/users`, puis `POST /api/login` | Compte valide avec plainPassword | 201 sans password ni plainPassword ; le nouveau compte se connecte | OK | Vérifié avec curl |
+| FT-37 | BR-65 | Nominal | ADM, puis le compte modifié | `PATCH /api/users/{id}`, puis `POST /api/login` | {"isActive": false} | 200, isActive = false, autres champs inchangés ; connexion refusée (401 « This account is deactivated. ») | OK | Vérifié avec curl |
+| FT-38 | BR-65 | Erreur | ADM | `DELETE /api/users/{id}` | Compte existant | 405 | OK | Vérifié avec curl |
+| FT-39 | BR-66, BR-67 | Erreur | ADM | `PATCH /api/users/{id}` | manager = un compte RH, puis un manager qui crée une boucle | 422, violation sur manager | OK | Vérifié avec curl |
 
 ### 3.2 Complémentaire
 
@@ -318,11 +322,11 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-60 | Seul l'administrateur gère les comptes | FT-18 |
 | BR-61 | Email obligatoire, valide, unique, ≤ 180 caractères | FT-19 |
 | BR-62 | Prénom et nom obligatoires, ≤ 50 caractères | FT-20 |
-| BR-63 | Mot de passe haché, jamais renvoyé, ≥ 8 caractères | UT-PW-01 à 03, FT-21, FT-34 |
+| BR-63 | Mot de passe haché, jamais renvoyé, ≥ 8 caractères | UT-PW-01 à 03, FT-21, FT-34, FT-36 |
 | BR-64 | Nouveau compte actif, date de création fixée | UT-US-01 |
-| BR-65 | Pas de suppression de compte ; compte désactivé = pas de connexion | UT-US-03 à 05, FT-03 |
-| BR-66 | Manager actif et ROLE_MANAGER | UT-MG-01, UT-MG-03, UT-MG-04 |
-| BR-67 | Pas son propre manager, pas de boucle | UT-MG-05 à 07 |
+| BR-65 | Pas de suppression de compte ; compte désactivé = pas de connexion | UT-US-03 à 05, FT-03, FT-37, FT-38 |
+| BR-66 | Manager actif et ROLE_MANAGER | UT-MG-01, UT-MG-03, UT-MG-04, FT-39 |
+| BR-67 | Pas son propre manager, pas de boucle | UT-MG-05 à 07, FT-39 |
 | BR-68 | L'administrateur n'a pas de manager et n'en est pas un | UT-MG-08 |
 | BR-69 | Hiérarchie des rôles | FT-08, FT-17 |
 | BR-70 | Seuls les RH gèrent les types d'absence | FT-22 |
@@ -373,21 +377,21 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `DecisionService` | API-6 / TEST-3 | 8 | 8 | 0 | 0 |
 | `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 21 | 0 | 0 |
 | `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 1 | 6 | 0 |
-| `UserPasswordHasherProcessor` | SEC-5 | 4 | 4 | 0 | 0 |
-| `ValidManagerValidator` | SEC-5 | 8 | 8 | 0 | 0 |
+| `UserPasswordHasherProcessor` | SEC-5 | 4 | 0 | 4 | 0 |
+| `ValidManagerValidator` | SEC-5 | 8 | 0 | 8 | 0 |
 | `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 |
 | `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 |
 | `MeProvider` | API-0 | 2 | 0 | 2 | 0 |
-| Tests fonctionnels (Bruno) | — | 35 | 33 | 2 | 0 |
+| Tests fonctionnels (Bruno) | — | 39 | 28 | 11 | 0 |
 | Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **131** | **121** | **10** | **0** |
+| **Total** |  | **135** | **104** | **31** | **0** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
-| Nominal | 45 |
+| Nominal | 47 |
 | Limite | 24 |
-| Erreur | 58 |
-| Socle | 110 |
+| Erreur | 60 |
+| Socle | 114 |
 | Complémentaire | 17 |
 
 ---
@@ -419,6 +423,7 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | UT-US-03 / 04 | Modifié | 02/12/2026 | Contrôle déplacé dans checkPostAuth() : pas d'énumération de comptes |
 | UT-US-05 / 06 | Ajouté | 02/12/2026 | Couvrir l'absence de blocage avant le mot de passe et les utilisateurs non App\Entity\User |
 | UT-ME-01 / 02, FT-34 / 35 | Ajouté | 02/12/2026 | Endpoint GET /api/me (API-0), absent du plan initial |
+| FT-36 à 39 | Ajouté | 02/12/2026 | Création, désactivation, suppression refusée et manager invalide vérifiés de bout en bout (SEC-5) |
 
 ### Conclusion
 
@@ -433,3 +438,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | 01/12/2026 | — | Création du plan : 88 tests unitaires, 33 tests fonctionnels, 4 vérifications de revue de code |
 | 02/12/2026 | SEC-1 | UT-US-03 / 04 : contrôle déplacé dans checkPostAuth() (pas d'énumération de comptes) ; ajout d'UT-US-05 et UT-US-06 |
 | 02/12/2026 | API-0 | Ajout d'UT-ME-01 / 02 (MeProvider) et de FT-34 / 35 (GET /api/me) ; synthèse mise à jour (UT-US-05 / 06 en OK) |
+| 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 39 |
