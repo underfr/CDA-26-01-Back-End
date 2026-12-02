@@ -6,6 +6,9 @@ use App\Repository\AbsenceTypeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 
 /**
  * Kind of absence an employee can request (paid leave, RTT, sick leave...).
@@ -15,6 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: AbsenceTypeRepository::class)]
 #[UniqueEntity("code")]
+#[ApiResource(operations: [new Get(), new GetCollection()])]
 class AbsenceType
 {
     #[ORM\Id]

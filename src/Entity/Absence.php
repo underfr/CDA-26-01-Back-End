@@ -9,6 +9,13 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
+use App\State\AbsenceSubmitProcessor;
+use Symfony\Component\Serializer\Attribute\Context;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 
 /**
  * Absence request submitted by an employee.
@@ -17,11 +24,20 @@ use Symfony\Component\Validator\Constraints as Assert;
  * transition service (BR-08). A request is never deleted, it is cancelled.
  */
 #[ORM\Entity(repositoryClass: AbsenceRepository::class)]
+#[ApiResource(
+    operations: [
+        new Get(security: 'object.getEmployee() == user'),
+        new Post(security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')", processor: AbsenceSubmitProcessor::class),
+    ],
+    normalizationContext: ['groups' => ['absence:read']],
+    denormalizationContext: ['groups' => ['absence:write']],
+)]
 class Absence
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private ?int $id = null;
 
     /**
@@ -34,6 +50,7 @@ class Absence
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
+    #[Groups(['absence:read', 'absence:write'])]
     private ?AbsenceType $absenceType = null;
 
     /**
@@ -41,6 +58,8 @@ class Absence
      */
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     #[Assert\NotNull]
+    #[Groups(['absence:read', 'absence:write'])]
+    #[Context([DateTimeNormalizer::FORMAT_KEY => 'Y-m-d'])]
     private ?\DateTimeImmutable $startDate = null;
 
     /**
@@ -49,31 +68,38 @@ class Absence
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     #[Assert\NotNull]
     #[Assert\GreaterThanOrEqual(propertyPath: 'startDate', message: 'The end date cannot be before the start date.')]
+    #[Groups(['absence:read', 'absence:write'])]
+    #[Context([DateTimeNormalizer::FORMAT_KEY => 'Y-m-d'])]
     private ?\DateTimeImmutable $endDate = null;
 
     /**
      * Number of working days, computed by the server (BR-16). Whole days only (AS-02).
      */
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private ?int $daysCount = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
+    #[Groups(['absence:read', 'absence:write'])]
     private ?string $comment = null;
 
     #[ORM\Column(length: 20, enumType: AbsenceStatus::class)]
+    #[Groups(['absence:read'])]
     private AbsenceStatus $status = AbsenceStatus::Pending;
 
     /**
      * Set once in the constructor; there is no setter.
      */
     #[ORM\Column]
+    #[Groups(['absence:read'])]
     private \DateTimeImmutable $createdAt;
 
     /**
      * Date of the last status change. Null until the request is processed.
      */
     #[ORM\Column(nullable: true)]
+    #[Groups(['absence:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     /**
