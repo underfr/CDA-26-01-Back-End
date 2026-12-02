@@ -10,7 +10,10 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
- * Unit tests for the UserChecker (test plan references: UT-US-xx).
+ * Unit tests for the UserChecker: deactivated accounts are blocked (BR-65).
+ *
+ * Test plan references: UT-US-03 to UT-US-06 (docs/test-plan.md).
+ * No test double is needed: UserChecker has no dependency.
  */
 final class UserCheckerTest extends TestCase
 {
