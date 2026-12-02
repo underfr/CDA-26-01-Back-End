@@ -4,6 +4,9 @@ namespace App\Tests\Functional;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+/**
+ * The pages only render the HTML shell; the data is loaded in JavaScript from the API.
+ */
 final class HomeControllerTest extends WebTestCase
 {
     public function testHomePageIsDisplayed(): void
@@ -12,10 +15,19 @@ final class HomeControllerTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Gestion des congés');
-        self::assertSelectorExists('[data-api-status]');
-        self::assertSelectorCount(3, 'nav .join-item');
-        self::assertSelectorTextContains('.navbar-end', 'Connexion');
+        self::assertSelectorExists('[data-home] [data-state="loading"]');
+        // The user's part of the header is hidden until the profile is loaded
+        self::assertSelectorExists('header [data-user-only][hidden] [data-logout]');
+    }
+
+    public function testLoginPageIsDisplayed(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/login');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('form[data-login-form] input[name="email"][type="email"]');
+        self::assertSelectorExists('form[data-login-form] input[name="password"][type="password"]');
     }
 
     public function testApiEntrypointIsReachableFromTheFrontEnd(): void

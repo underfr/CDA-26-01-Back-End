@@ -5,51 +5,21 @@
 {% block importmap %}{{ importmap(['app', 'home']) }}{% endblock %}
 
 {% block body %}
-    <section class="hero bg-base-100 rounded-box shadow-sm mb-8">
-        <div class="hero-content text-center py-12">
-            <div class="max-w-xl">
-                <h1 class="text-4xl font-bold">Gestion des congés</h1>
-                <p class="py-6 text-base-content/80">
-                    Posez vos absences, suivez leur validation et gardez une vue
-                    d'ensemble sur les congés de l'équipe.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <section class="grid gap-6 md:grid-cols-3 mb-8" aria-label="Fonctionnalités par rôle">
-        {% for role in [
-            { title: 'Salarié', text: 'Créer, suivre et annuler ses demandes d\'absence tant qu\'elles sont en attente.' },
-            { title: 'Manager', text: 'Valider ou refuser les demandes de son équipe et consulter l\'historique des décisions.' },
-            { title: 'RH', text: 'Superviser l\'ensemble des demandes et gérer les types d\'absence.' },
-        ] %}
-            <article class="card bg-base-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="card-title">{{ role.title }}</h2>
-                    <p class="text-base-content/80">{{ role.text }}</p>
-                </div>
-            </article>
-        {% endfor %}
-    </section>
-
-    {# Rempli par assets/home.js via le client centralisé (assets/api.js) #}
-    <section class="card bg-base-100 shadow-sm" data-api-status>
+    {# assets/home.js bascule entre les trois états #}
+    <section class="card bg-base-100 shadow-sm" data-home>
         <div class="card-body">
-            <h2 class="card-title">État de l'API</h2>
-
             <div data-state="loading" class="flex items-center gap-3">
                 <span class="loading loading-spinner loading-sm"></span>
-                <span>Connexion à l'API…</span>
+                <span>Chargement…</span>
             </div>
 
-            <div data-state="success" hidden>
-                <div class="badge badge-success mb-3">API joignable</div>
-                <p class="text-sm text-base-content/70 mb-2">Ressources exposées :</p>
-                <ul class="list-disc list-inside text-sm" data-resources></ul>
+            <div data-state="ready" hidden>
+                <h1 class="card-title text-2xl">Bonjour <span data-first-name></span></h1>
+                <p class="text-base-content/70" data-manager hidden>Votre manager : <span data-manager-name></span></p>
             </div>
 
             <div data-state="error" hidden>
-                <div role="alert" class="alert alert-error">
+                <div role="alert" class="alert alert-error alert-soft">
                     <span data-error-message></span>
                 </div>
             </div>

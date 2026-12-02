@@ -9,6 +9,7 @@
 
 const API_PREFIX = '/api';
 const TOKEN_KEY = 'api_token';
+export const LOGIN_URL = '/login';
 
 const JSON_LD = 'application/ld+json';
 // API Platform attend ce Content-Type pour les PATCH (ex. valider/refuser une absence).
@@ -67,6 +68,12 @@ export async function apiFetch(path = '', { method = 'GET', body, headers = {} }
     const data = response.status === 204 ? null : await response.json().catch(() => null);
 
     if (!response.ok) {
+        // Token expiré ou invalide. Sur /login, un 401 veut seulement dire « mauvais identifiants ».
+        if (response.status === 401 && path !== '/login') {
+            setToken(null);
+            window.location.assign(`${LOGIN_URL}?expired=1`);
+        }
+
         throw new ApiError(response.status, data);
     }
 
