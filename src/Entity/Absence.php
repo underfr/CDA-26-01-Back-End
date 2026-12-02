@@ -16,6 +16,12 @@ use App\State\AbsenceSubmitProcessor;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
+use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\QueryParameter;
 
 /**
  * Absence request submitted by an employee.
@@ -26,6 +32,17 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 #[ORM\Entity(repositoryClass: AbsenceRepository::class)]
 #[ApiResource(
     operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')",
+            order: ['startDate' => 'DESC'],
+            parameters: [
+                'status' => new QueryParameter(filter: new ExactFilter()),
+                'absenceType' => new QueryParameter(filter: new IriFilter()),
+                'startDate' => new QueryParameter(filter: new DateFilter()),
+                'endDate' => new QueryParameter(filter: new DateFilter()),
+                'order[:property]' => new QueryParameter(filter: new SortFilter(), properties: ['startDate', 'createdAt']),
+            ],
+        ),
         new Get(security: "is_granted('ABSENCE_VIEW', object)"),
         new Post(security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')", processor: AbsenceSubmitProcessor::class),
     ],
@@ -227,7 +244,15 @@ class Absence
     {
         return $this->decisions;
     }
-
+    /**
+     * Most recent decision, or null while the request has not been processed.
+     * Lets the employee see why a request was rejected without loading the whole history.
+     */
+    #[Groups(['absence:read'])]
+    public function getLatestDecision(): ?Decision
+    {
+        return $this->decisions->last() ?: null;
+    }
     /**
      * Called by the Decision constructor to keep both sides of the relation in sync.
      */
