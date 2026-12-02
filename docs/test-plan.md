@@ -196,6 +196,15 @@
 | UT-PE-03 | BR-92 | Limite | Mois sans absence | Le repository renvoie une liste vide | Ligne d'en-tête seule | À faire |  |
 | UT-PE-04 | BR-92 | Limite | Caractères spéciaux | Nom « Lefèvre; Martin » | Valeur entourée de guillemets, le CSV reste lisible | À faire |  |
 
+### 2.11 `MeProvider` — API-0
+
+**Doublures :** Stub Security
+
+| N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
+|---|---|---|---|---|---|---|---|
+| UT-ME-01 | — | Nominal | Utilisateur connecté | Security::getUser() renvoie un User | provide() renvoie ce même utilisateur (assertSame) | OK |  |
+| UT-ME-02 | BR-50 | Erreur | Aucun utilisateur connecté | Security::getUser() renvoie null | provide() lève AccessDeniedException | OK |  |
+
 ---
 
 ## 3. Tests fonctionnels (collection Bruno)
@@ -235,6 +244,8 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 | FT-27 | BR-104 | Erreur | M1 | `POST /api/absences/{id}/decision` | Demande déjà APPROVED | 409 | À faire |  |
 | FT-28 | AS-08 | Nominal | ADM puis HR1 | `PATCH /api/users/{id}, puis POST /api/absences/{id}/cancel` | Désactiver E3, puis annuler sa demande PENDING | Demande toujours présente ; annulation 200 | À faire |  |
 | FT-29 | BR-105 | Erreur | E1 | `Requête qui provoque une erreur serveur` | APP_ENV=prod | Ni trace, ni SQL, ni chemin de fichier dans la réponse | À faire |  |
+| FT-34 | BR-63 | Nominal | E1 | `GET /api/me` | Fixtures | 200 : id, email, roles, firstName, lastName, managerName ; ni password ni plainPassword | OK | Vérifié avec curl |
+| FT-35 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/me` | — | 401 « JWT Token not found » | OK | Vérifié avec curl |
 
 ### 3.2 Complémentaire
 
@@ -298,7 +309,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-39 | Décisions immuables | FT-11 |
 | BR-40 | Historique visible et trié par date | FT-12 |
 | BR-41 | Solde suffisant exigé pour valider *(complémentaire)* | UT-DE-08 |
-| BR-50 | JWT exigé sauf connexion et documentation | FT-01 |
+| BR-50 | JWT exigé sauf connexion et documentation | UT-ME-02, FT-01, FT-35 |
 | BR-51 | Salarié : ses propres demandes | UT-VO-01, UT-VO-02, FT-13, FT-14 |
 | BR-52 | Manager : ses demandes et celles de son équipe | UT-VO-03, UT-VO-04, FT-15 |
 | BR-53 | RH : toutes les demandes | UT-VO-05, FT-16 |
@@ -307,7 +318,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-60 | Seul l'administrateur gère les comptes | FT-18 |
 | BR-61 | Email obligatoire, valide, unique, ≤ 180 caractères | FT-19 |
 | BR-62 | Prénom et nom obligatoires, ≤ 50 caractères | FT-20 |
-| BR-63 | Mot de passe haché, jamais renvoyé, ≥ 8 caractères | UT-PW-01 à 03, FT-21 |
+| BR-63 | Mot de passe haché, jamais renvoyé, ≥ 8 caractères | UT-PW-01 à 03, FT-21, FT-34 |
 | BR-64 | Nouveau compte actif, date de création fixée | UT-US-01 |
 | BR-65 | Pas de suppression de compte ; compte désactivé = pas de connexion | UT-US-03 à 05, FT-03 |
 | BR-66 | Manager actif et ROLE_MANAGER | UT-MG-01, UT-MG-03, UT-MG-04 |
@@ -329,7 +340,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-90 | Calendrier : absences APPROVED selon le périmètre *(complémentaire)* | FT-31 |
 | BR-91 | Calendrier : nom, type et dates uniquement *(complémentaire)* | FT-31 |
 | BR-92 | Export paie réservé aux RH, absences APPROVED du mois *(complémentaire)* | UT-PE-01 à 04, FT-32, FT-33 |
-| BR-100 | 401 : jeton absent, invalide ou expiré | UT-VO-07, FT-01, FT-02 |
+| BR-100 | 401 : jeton absent, invalide ou expiré | UT-VO-07, FT-01, FT-02, FT-35 |
 | BR-101 | 403 : rôle insuffisant | FT-08, FT-18, FT-22, FT-30, FT-32 |
 | BR-102 | 403 ou 404 : ressource hors périmètre | FT-13 |
 | BR-103 | 422 : données invalides ou règle métier non respectée | FT-26 |
@@ -361,21 +372,22 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 9 | 0 | 0 |
 | `DecisionService` | API-6 / TEST-3 | 8 | 8 | 0 | 0 |
 | `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 21 | 0 | 0 |
-| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 3 | 4 | 0 |
+| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 1 | 6 | 0 |
 | `UserPasswordHasherProcessor` | SEC-5 | 4 | 4 | 0 | 0 |
 | `ValidManagerValidator` | SEC-5 | 8 | 8 | 0 | 0 |
 | `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 |
 | `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 |
-| Tests fonctionnels (Bruno) | — | 33 | 33 | 0 | 0 |
+| `MeProvider` | API-0 | 2 | 0 | 2 | 0 |
+| Tests fonctionnels (Bruno) | — | 35 | 33 | 2 | 0 |
 | Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **127** | **123** | **4** | **0** |
+| **Total** |  | **131** | **121** | **10** | **0** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
-| Nominal | 43 |
+| Nominal | 45 |
 | Limite | 24 |
-| Erreur | 56 |
-| Socle | 106 |
+| Erreur | 58 |
+| Socle | 110 |
 | Complémentaire | 17 |
 
 ---
@@ -404,7 +416,9 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | Test concerné | Nature | Date | Raison |
 |---|---|---|---|
 | *ex. UT-PE-04* | *Abandonné* | *jj/mm/aaaa* | *Export paie non livré, faute de temps (listé dans le mémoire)* |
-|  |  |  |  |
+| UT-US-03 / 04 | Modifié | 02/12/2026 | Contrôle déplacé dans checkPostAuth() : pas d'énumération de comptes |
+| UT-US-05 / 06 | Ajouté | 02/12/2026 | Couvrir l'absence de blocage avant le mot de passe et les utilisateurs non App\Entity\User |
+| UT-ME-01 / 02, FT-34 / 35 | Ajouté | 02/12/2026 | Endpoint GET /api/me (API-0), absent du plan initial |
 
 ### Conclusion
 
@@ -418,3 +432,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 |---|---|---|
 | 01/12/2026 | — | Création du plan : 88 tests unitaires, 33 tests fonctionnels, 4 vérifications de revue de code |
 | 02/12/2026 | SEC-1 | UT-US-03 / 04 : contrôle déplacé dans checkPostAuth() (pas d'énumération de comptes) ; ajout d'UT-US-05 et UT-US-06 |
+| 02/12/2026 | API-0 | Ajout d'UT-ME-01 / 02 (MeProvider) et de FT-34 / 35 (GET /api/me) ; synthèse mise à jour (UT-US-05 / 06 en OK) |
