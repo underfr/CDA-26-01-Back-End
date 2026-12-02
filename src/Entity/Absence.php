@@ -26,7 +26,7 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 #[ORM\Entity(repositoryClass: AbsenceRepository::class)]
 #[ApiResource(
     operations: [
-        new Get(security: 'object.getEmployee() == user'),
+        new Get(security: "is_granted('ABSENCE_VIEW', object)"),
         new Post(security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')", processor: AbsenceSubmitProcessor::class),
     ],
     normalizationContext: ['groups' => ['absence:read']],
