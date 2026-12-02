@@ -24,6 +24,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\DecisionInput;
 use App\State\AbsenceDecisionProcessor;
+use App\State\AbsenceCancelProcessor;
 
 /**
  * Absence request submitted by an employee.
@@ -50,10 +51,20 @@ use App\State\AbsenceDecisionProcessor;
         new Post(
             uriTemplate: '/absences/{id}/decision',
             read: true,
+            throwOnNotFound: true,
             security: "is_granted('ABSENCE_DECIDE', object)",
             input: DecisionInput::class,
             denormalizationContext: ['groups' => ['decision:write']],
             processor: AbsenceDecisionProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/absences/{id}/cancel',
+            status: 200,
+            read: true,
+            throwOnNotFound: true,
+            input: false,
+            security: "is_granted('ABSENCE_CANCEL', object)",
+            processor: AbsenceCancelProcessor::class,
         ),
     ],
     normalizationContext: ['groups' => ['absence:read']],
