@@ -24,4 +24,8 @@ return [
         'path' => './assets/login.js',
         'entrypoint' => true,
     ],
+    'team' => [
+        'path' => './assets/team.js',
+        'entrypoint' => true,
+    ],
 ];
