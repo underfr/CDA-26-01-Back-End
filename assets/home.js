@@ -3,7 +3,7 @@
  */
 import { api } from './api.js';
 import { requireUser } from './auth.js';
-import { errorMessage, showState } from './ui.js';
+import { errorMessage, frenchDate, showState } from './ui.js';
 
 const STATUSES = {
     PENDING: { label: 'En attente', badge: 'badge-warning' },
@@ -24,9 +24,6 @@ const cancelError = dialog.querySelector('[data-cancel-error]');
 let user = null;
 const typeLabels = {}; // IRI du type → libellé : la demande ne contient que l'IRI
 let toCancel = null;
-
-// "2026-12-07" → "07/12/2026", sans passer par Date qui peut décaler d'un jour selon le fuseau
-const frenchDate = (date) => date.split('-').reverse().join('/');
 
 init();
 
@@ -69,6 +66,7 @@ async function loadRequests() {
     const requests = await api.get(`/absences?employee=${user.id}`);
     list.replaceChildren(...requests.member.map(renderRow));
     page.querySelector('[data-empty]').hidden = requests.member.length > 0;
+    page.querySelector('[data-table]').hidden = requests.member.length === 0;
 }
 
 function renderRow(request) {

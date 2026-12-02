@@ -9,6 +9,8 @@ export function showState(container, state) {
         el.hidden = el.dataset.state !== state;
     });
 }
+// "2026-12-07" → "07/12/2026", sans passer par Date qui peut décaler d'un jour selon le fuseau
+export const frenchDate = (date) => date.split('-').reverse().join('/');
 
 // Message à afficher pour une erreur d'appel à l'API
 export function errorMessage(error) {

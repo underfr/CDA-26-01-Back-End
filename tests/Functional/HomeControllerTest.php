@@ -24,6 +24,17 @@ final class HomeControllerTest extends WebTestCase
         self::assertSelectorExists('header [data-user-only][hidden] [data-logout]');
     }
 
+    public function testTeamPageIsDisplayed(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/team');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-team] [data-state="loading"]');
+        self::assertSelectorExists('table [data-request-list]');
+        self::assertSelectorExists('dialog form[data-decision-form] textarea[name="comment"]');
+    }
+
     public function testLoginPageIsDisplayed(): void
     {
         $client = static::createClient();

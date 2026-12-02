@@ -29,6 +29,9 @@ currentUser()
         document.querySelectorAll('[data-user-only]').forEach((el) => {
             el.hidden = false;
         });
+        document.querySelectorAll('[data-role]').forEach((el) => {
+            el.hidden = !el.dataset.role.split(' ').some((r) => user.roles.includes(r));
+        });
     })
     .catch(() => {
         // La page affiche sa propre erreur ; un 401 a déjà renvoyé vers la connexion

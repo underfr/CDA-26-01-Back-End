@@ -266,6 +266,32 @@ class Absence
     {
         return $this->decisions;
     }
+
+    /**
+     * Id of the author, so the front end can tell its own requests from its team's.
+     * The User resource only exposes /api/me, so the employee is not serialized as an object.
+     */
+    #[Groups(['absence:read'])]
+    public function getEmployeeId(): ?int
+    {
+        return $this->employee?->getId();
+    }
+
+    /**
+     * Author's name for managers and HR, without exposing their email or roles.
+     *
+     * @return string|null "First Last", or null before the request is submitted
+     */
+    #[Groups(['absence:read'])]
+    public function getEmployeeName(): ?string
+    {
+        if (null === $this->employee) {
+            return null;
+        }
+
+        return $this->employee->getFirstName().' '.$this->employee->getLastName();
+    }
+
     /**
      * Most recent decision, or null while the request has not been processed.
      * Lets the employee see why a request was rejected without loading the whole history.
