@@ -174,12 +174,12 @@ class Absence
     }
 
     /**
-     * Only the status transition service should call this (BR-08).
+     * Only AbsenceStatusTransition calls this (BR-08): it checks the transition and gives the date.
      */
-    public function setStatus(AbsenceStatus $status): static
+    public function setStatus(AbsenceStatus $status, \DateTimeImmutable $changedAt): static
     {
         $this->status = $status;
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = $changedAt;
 
         return $this;
     }

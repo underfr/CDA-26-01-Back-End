@@ -12,6 +12,7 @@ use App\Service\WorkingDaysCalculator;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use App\Service\AbsenceStatusTransition;
 
 /**
  * Demo absence requests in every status, with their decisions.
@@ -19,8 +20,10 @@ use Doctrine\Persistence\ObjectManager;
  */
 class AbsenceFixtures extends Fixture implements DependentFixtureInterface
 {
-    public function __construct(private readonly WorkingDaysCalculator $workingDaysCalculator)
-    {
+    public function __construct(
+        private readonly WorkingDaysCalculator $workingDaysCalculator,
+        private readonly AbsenceStatusTransition $statusTransition,
+    ) {
     }
 
     public function getDependencies(): array
@@ -73,11 +76,12 @@ class AbsenceFixtures extends Fixture implements DependentFixtureInterface
         if (null !== $decidedBy) {
             $outcome = AbsenceStatus::Rejected === $status ? DecisionOutcome::Rejected : DecisionOutcome::Approved;
             $manager->persist(new Decision($absence, $this->getReference($decidedBy, User::class), $outcome, $decisionComment));
+            $this->statusTransition->apply($absence, AbsenceStatus::from($outcome->value));
         }
 
-        if (AbsenceStatus::Pending !== $status) {
-            // Only fixtures set a status directly; the app goes through the transition service (BR-08)
-            $absence->setStatus($status);
+        if ($status !== $absence->getStatus()) {
+            // Cancelled while pending, or approved then cancelled by HR
+            $this->statusTransition->apply($absence, $status);
         }
 
         $manager->persist($absence);
