@@ -22,6 +22,8 @@ use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Dto\DecisionInput;
+use App\State\AbsenceDecisionProcessor;
 
 /**
  * Absence request submitted by an employee.
@@ -45,6 +47,14 @@ use ApiPlatform\Metadata\QueryParameter;
         ),
         new Get(security: "is_granted('ABSENCE_VIEW', object)"),
         new Post(security: "is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN')", processor: AbsenceSubmitProcessor::class),
+        new Post(
+            uriTemplate: '/absences/{id}/decision',
+            read: true,
+            security: "is_granted('ABSENCE_DECIDE', object)",
+            input: DecisionInput::class,
+            denormalizationContext: ['groups' => ['decision:write']],
+            processor: AbsenceDecisionProcessor::class,
+        ),
     ],
     normalizationContext: ['groups' => ['absence:read']],
     denormalizationContext: ['groups' => ['absence:write']],

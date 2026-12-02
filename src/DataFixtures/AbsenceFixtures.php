@@ -4,11 +4,11 @@ namespace App\DataFixtures;
 
 use App\Entity\Absence;
 use App\Entity\AbsenceType;
-use App\Entity\Decision;
 use App\Entity\User;
 use App\Enum\AbsenceStatus;
 use App\Enum\DecisionOutcome;
 use App\Service\WorkingDaysCalculator;
+use App\Service\DecisionService;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -23,6 +23,7 @@ class AbsenceFixtures extends Fixture implements DependentFixtureInterface
     public function __construct(
         private readonly WorkingDaysCalculator $workingDaysCalculator,
         private readonly AbsenceStatusTransition $statusTransition,
+        private readonly DecisionService $decisionService,
     ) {
     }
 
@@ -75,8 +76,7 @@ class AbsenceFixtures extends Fixture implements DependentFixtureInterface
 
         if (null !== $decidedBy) {
             $outcome = AbsenceStatus::Rejected === $status ? DecisionOutcome::Rejected : DecisionOutcome::Approved;
-            $manager->persist(new Decision($absence, $this->getReference($decidedBy, User::class), $outcome, $decisionComment));
-            $this->statusTransition->apply($absence, AbsenceStatus::from($outcome->value));
+            $this->decisionService->decide($absence, $this->getReference($decidedBy, User::class), $outcome, $decisionComment);
         }
 
         if ($status !== $absence->getStatus()) {

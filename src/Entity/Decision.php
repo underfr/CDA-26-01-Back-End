@@ -49,13 +49,13 @@ class Decision
     #[Groups(['absence:read'])]
     private \DateTimeImmutable $decidedAt;
 
-    public function __construct(Absence $absence, User $decidedBy, DecisionOutcome $outcome, ?string $comment = null)
+    public function __construct(Absence $absence, User $decidedBy, DecisionOutcome $outcome, \DateTimeImmutable $decidedAt, ?string $comment = null)
     {
         $this->absence = $absence;
         $this->decidedBy = $decidedBy;
         $this->outcome = $outcome;
+        $this->decidedAt = $decidedAt;
         $this->comment = $comment;
-        $this->decidedAt = new \DateTimeImmutable();
         $absence->addDecision($this);
     }
 
