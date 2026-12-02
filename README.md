@@ -188,7 +188,10 @@ Envoyer le token dans l'en-tête `Authorization` de chaque requête :
 Authorization: Bearer <token>
 ```
 
-Routes publiques : `/api/login` et `/api/docs`. Toutes les autres routes `/api` exigent un token valide.
+Routes publiques : `/api/login`, `/api/docs` et le point d'entrée `/api`. Toutes les autres routes `/api` exigent un token valide.
+
+> Le point d'entrée `/api` liste les ressources disponibles. Il est public car `/api/docs`, déjà public,
+> décrit l'intégralité de l'API : il ne révèle aucune information supplémentaire.
 
 ### Durée de vie du token
 
