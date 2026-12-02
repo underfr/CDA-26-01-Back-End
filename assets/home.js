@@ -46,7 +46,7 @@ async function init() {
         const types = await api.get('/absence_types');
         for (const type of types.member) {
             typeLabels[type['@id']] = type.label;
-            if (type.active) {
+            if (type.isActive) {
                 form.absenceType.add(new Option(type.label, type['@id'])); // types désactivés : plus proposés
             }
         }
