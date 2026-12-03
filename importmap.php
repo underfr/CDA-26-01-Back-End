@@ -32,4 +32,8 @@ return [
         'path' => './assets/admin.js',
         'entrypoint' => true,
     ],
+    'absence-types' => [
+        'path' => './assets/absence-types.js',
+        'entrypoint' => true,
+    ],
 ];

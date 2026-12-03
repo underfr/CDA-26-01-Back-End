@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Types d'absence{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'absence-types']) }}{% endblock %}
+
+{% block body %}
+    {# Page « Types d'absence » (RH) : assets/absence-types.js remplit la liste et bascule entre les états #}
+    <div data-absence-types>
+        <div data-state="loading" class="flex items-center gap-3">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Chargement…</span>
+        </div>
+
+        <div data-state="error" hidden>
+            <div role="alert" class="alert alert-error alert-soft">
+                <span data-error-message></span>
+            </div>
+        </div>
+
+        <div data-state="forbidden" hidden>
+            <div role="alert" class="alert alert-warning alert-soft">
+                <span>Cette page est réservée aux RH.</span>
+            </div>
+        </div>
+
+        <div data-state="ready" class="grid gap-6 lg:grid-cols-3" hidden>
+            <section class="card bg-base-100 shadow-sm self-start">
+                <form class="card-body" data-type-form novalidate>
+                    <h2 class="card-title">Nouveau type</h2>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-form-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-form-success hidden></div>
+
+                    <fieldset class="fieldset">
+                        <label class="label" for="code">Code</label>
+                        <input class="input w-full font-mono" id="code" name="code" maxlength="20" autocomplete="off" required>
+                        <p class="text-sm text-base-content/70">Majuscules, chiffres et _ (ex. PAID_LEAVE). Ne change plus ensuite.</p>
+                        <p class="text-error text-sm" data-field-error="code" hidden></p>
+
+                        <label class="label mt-2" for="label">Libellé</label>
+                        <input class="input w-full" id="label" name="label" maxlength="100" autocomplete="off" required>
+                        <p class="text-error text-sm" data-field-error="label" hidden></p>
+
+                        <label class="label mt-2">
+                            <input type="checkbox" class="checkbox checkbox-sm" name="deductsFromBalance">
+                            Décompté du solde de congés
+                        </label>
+                        <p class="text-error text-sm" data-field-error="deductsFromBalance" hidden></p>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <span class="loading loading-spinner loading-sm" data-form-loading hidden></span>
+                        Créer le type
+                    </button>
+                </form>
+            </section>
+
+            <section class="card bg-base-100 shadow-sm self-start lg:col-span-2">
+                <div class="card-body">
+                    <h1 class="card-title text-2xl">Types d'absence</h1>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-list-error hidden></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Décompté</th>
+                                <th>Statut</th>
+                                <th><span class="sr-only">Actions</span></th>
+                            </tr>
+                            </thead>
+                            <tbody data-type-list></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# Une ligne du tableau, clonée par assets/absence-types.js pour chaque type #}
+        <template data-type-row>
+            <tr>
+                <td>
+                    <div class="font-medium whitespace-nowrap" data-label></div>
+                    <div class="text-sm text-base-content/70 font-mono" data-code></div>
+                </td>
+                <td data-deducts></td>
+                <td><span class="badge badge-soft" data-status></span></td>
+                <td>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" class="btn btn-outline btn-sm" data-edit>Modifier</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-toggle></button>
+                    </div>
+                </td>
+            </tr>
+        </template>
+
+        {# Le code n'est plus modifiable après la création (BR-71) : il est seulement affiché #}
+        <dialog class="modal" data-edit-dialog>
+            <form class="modal-box" data-edit-form novalidate>
+                <h3 class="text-lg font-bold">Modifier le type <span class="font-mono" data-edit-code></span></h3>
+
+                <div role="alert" class="alert alert-error alert-soft mt-2" data-form-error hidden></div>
+
+                <fieldset class="fieldset">
+                    <label class="label" for="editLabel">Libellé</label>
+                    <input class="input w-full" id="editLabel" name="label" maxlength="100" autocomplete="off" required>
+                    <p class="text-error text-sm" data-field-error="label" hidden></p>
+
+                    <label class="label mt-2">
+                        <input type="checkbox" class="checkbox checkbox-sm" name="deductsFromBalance">
+                        Décompté du solde de congés
+                    </label>
+                    <p class="text-error text-sm" data-field-error="deductsFromBalance" hidden></p>
+                </fieldset>
+
+                <div class="modal-action">
+                    <button type="button" class="btn" data-edit-close>Retour</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+            <form method="dialog" class="modal-backdrop">
+                <button>Fermer</button>
+            </form>
+        </dialog>
+    </div>
+{% endblock %}
