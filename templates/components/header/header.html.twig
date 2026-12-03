@@ -1,31 +1,29 @@
 {#
-    Header complet : logo + onglets + bouton de connexion.
-
-    Usage :
-        {{ include('components/header/header.html.twig') }}
-        {{ include('components/header/header.html.twig', { tabs: mes_onglets }) }}
-
-    Paramètres (optionnels) :
-        tabs : liste de { label, href } — par défaut les onglets principaux de l'application
+Header : logo, navigation et utilisateur connecté.
+Les blocs data-user-only restent cachés tant que assets/app.js n'a pas chargé
+le profil (GET /api/me) : sur la page de connexion, seul le logo s'affiche.
 #}
-{% set tabs = tabs|default([
-    { label: 'Employé', href: '/employee' },
-    { label: 'Manager', href: '/manager' },
-    { label: 'RH', href: '/hr' },
-]) %}
+{% set route = app.request.attributes.get('_route') %}
 
 <header class="bg-base-100 shadow-sm">
-    <div class="navbar max-w-6xl mx-auto px-4 gap-4">
+    <div class="navbar max-w-6xl mx-auto px-4 gap-2">
         <div class="navbar-start">
             {{ include('components/header/_brand.html.twig') }}
         </div>
 
-        <div class="navbar-center">
-            {{ include('components/header/_nav_tabs.html.twig', { tabs: tabs }) }}
-        </div>
+        <nav class="navbar-center" aria-label="Navigation principale" data-user-only hidden>
+            <ul class="menu menu-horizontal gap-1">
+                <li><a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'menu-active' }}">Mes demandes</a></li>
+                <li data-role="ROLE_MANAGER ROLE_HR" hidden><a href="{{ path('app_team') }}" class="{{ route == 'app_team' ? 'menu-active' }}">À valider</a></li>
+            </ul>
+        </nav>
 
-        <div class="navbar-end">
-            {{ include('components/header/_auth_button.html.twig') }}
+        <div class="navbar-end gap-3" data-user-only hidden>
+            <div class="hidden sm:flex items-center gap-2">
+                <span class="text-sm" data-user-name></span>
+                <span class="badge badge-soft badge-primary" data-user-role></span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-logout>Déconnexion</button>
         </div>
     </div>
 </header>

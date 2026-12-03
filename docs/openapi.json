@@ -1,0 +1,2147 @@
+{
+    "openapi": "3.2.0",
+    "info": {
+        "title": "Leave management API",
+        "description": "API of the leave management application (CDA 26-01).\n\n**Authentication**: call `POST /api/login` with an email and a password, then click **Authorize**\nand paste the token. Every other route requires it.\n\n**Errors** use the `application/problem+json` format:\n401 missing, invalid or expired token; 403 role or scope not allowed; 404 unknown resource;\n409 request already processed; 422 invalid data (`violations` lists each field) or business rule broken (`detail`).",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": ""
+        }
+    ],
+    "paths": {
+        "/api/absences": {
+            "get": {
+                "operationId": "api_absences_get_collection",
+                "tags": [
+                    "Absence"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Absence collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Absence.jsonld-absence.read collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Absence.jsonld-absence.read"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Lists the absence requests the user may see",
+                "description": "Employee: their own requests. Manager: their own and their team's. HR: every request. Administrator: 403.\n\nNewest first. `?employee={id}` keeps one person's requests.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "employee",
+                        "in": "query",
+                        "description": "Absence employee",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "employee[]",
+                        "in": "query",
+                        "description": "Absence employee",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Absence status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "status[]",
+                        "in": "query",
+                        "description": "Absence status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "absenceType",
+                        "in": "query",
+                        "description": "Absence absenceType",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "absenceType[]",
+                        "in": "query",
+                        "description": "Absence absenceType",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "startDate[after]",
+                        "in": "query",
+                        "description": "Absence startDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "startDate[before]",
+                        "in": "query",
+                        "description": "Absence startDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "startDate[strictly_after]",
+                        "in": "query",
+                        "description": "Absence startDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "startDate[strictly_before]",
+                        "in": "query",
+                        "description": "Absence startDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "endDate[after]",
+                        "in": "query",
+                        "description": "Absence endDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "endDate[before]",
+                        "in": "query",
+                        "description": "Absence endDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "endDate[strictly_after]",
+                        "in": "query",
+                        "description": "Absence endDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "endDate[strictly_before]",
+                        "in": "query",
+                        "description": "Absence endDate",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "order[startDate]",
+                        "in": "query",
+                        "description": "Absence order[startDate]",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc",
+                                "ASC",
+                                "DESC"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "order[createdAt]",
+                        "in": "query",
+                        "description": "Absence order[createdAt]",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc",
+                                "ASC",
+                                "DESC"
+                            ]
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_absences_post",
+                "tags": [
+                    "Absence"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Absence resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Absence.jsonld-absence.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Submits an absence request",
+                "description": "The author is the logged-in user and the request starts as PENDING; the number of working days is computed by the server. Administrator: 403.\n\n422 when a field is invalid (`violations`) or a business rule is broken: start date in the past, end date before start date, inactive type, no working day, overlap with a pending or approved request.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new Absence resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Absence-absence.write"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/absences/{id}": {
+            "get": {
+                "operationId": "api_absences_id_get",
+                "tags": [
+                    "Absence"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Absence resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Absence.jsonld-absence.read"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Shows an absence request",
+                "description": "Allowed for the author, the author's manager and HR; 403 for anyone else.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Absence identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/absences/{id}/cancel": {
+            "post": {
+                "operationId": "api_absences_idcancel_post",
+                "tags": [
+                    "Absence"
+                ],
+                "responses": {
+                    "404": {
+                        "description": "Unknown request"
+                    },
+                    "200": {
+                        "description": "Absence resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Absence.jsonld-absence.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Cancels a request",
+                "description": "The author cancels their request unless it is approved; HR cancels any request (403 otherwise). 422 when the request is already rejected or cancelled. No request body.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Absence identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/absences/{id}/decision": {
+            "post": {
+                "operationId": "api_absences_iddecision_post",
+                "tags": [
+                    "Absence"
+                ],
+                "responses": {
+                    "404": {
+                        "description": "Unknown request"
+                    },
+                    "409": {
+                        "description": "The request has already been processed"
+                    },
+                    "201": {
+                        "description": "Absence resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Absence.jsonld-absence.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Approves or rejects a pending request",
+                "description": "Allowed for the author's manager and HR, never on one's own request (403). A comment is required to reject (422). Returns the updated request.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Absence identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Absence resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Absence.DecisionInput-decision.write"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/absence_types": {
+            "get": {
+                "operationId": "api_absence_types_get_collection",
+                "tags": [
+                    "AbsenceType"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AbsenceType collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "AbsenceType.jsonld-absence_type.read collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/AbsenceType.jsonld-absence_type.read"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Lists the absence types",
+                "description": "Any logged-in user. `?isActive=true` keeps the types that can be requested.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "isActive",
+                        "in": "query",
+                        "description": "AbsenceType isActive",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "isActive[]",
+                        "in": "query",
+                        "description": "AbsenceType isActive",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_absence_types_post",
+                "tags": [
+                    "AbsenceType"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "AbsenceType resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AbsenceType.jsonld-absence_type.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Creates an absence type (HR)",
+                "description": "HR only (403). The code is unique and made of uppercase letters, digits and underscores, e.g. PAID_LEAVE (422 otherwise); it cannot be changed afterwards.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new AbsenceType resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AbsenceType-absence_type.create_absence_type.write"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/absence_types/{id}": {
+            "get": {
+                "operationId": "api_absence_types_id_get",
+                "tags": [
+                    "AbsenceType"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AbsenceType resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AbsenceType.jsonld-absence_type.read"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Shows an absence type",
+                "description": "Shows an absence type",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "AbsenceType identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "api_absence_types_id_patch",
+                "tags": [
+                    "AbsenceType"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AbsenceType resource updated",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AbsenceType.jsonld-absence_type.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Updates an absence type (HR)",
+                "description": "HR only (403). Changes the label, deductsFromBalance or isActive; the code cannot be changed. A type is never deleted: set isActive to false so it is no longer offered.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "AbsenceType identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The updated AbsenceType resource",
+                    "content": {
+                        "application/merge-patch+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AbsenceType-absence_type.write.jsonMergePatch"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/absences/{absenceId}/decisions": {
+            "get": {
+                "operationId": "api_absences_absenceIddecisions_get_collection",
+                "tags": [
+                    "Decision"
+                ],
+                "responses": {
+                    "404": {
+                        "description": "Unknown request"
+                    },
+                    "200": {
+                        "description": "Decision collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Decision.jsonld-decision.read collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Decision.jsonld-decision.read"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Lists the decisions taken on a request",
+                "description": "Oldest first. Same access as the request: the author, the author's manager and HR (403 otherwise).",
+                "parameters": [
+                    {
+                        "name": "absenceId",
+                        "in": "path",
+                        "description": "Absence identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/login": {
+            "post": {
+                "operationId": "login_check_post",
+                "tags": [
+                    "Login Check"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User token created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "token": {
+                                            "readOnly": true,
+                                            "type": "string",
+                                            "nullable": false
+                                        }
+                                    },
+                                    "required": [
+                                        "token"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials, or deactivated account"
+                    }
+                },
+                "summary": "Creates a user token.",
+                "description": "Creates a user token.",
+                "requestBody": {
+                    "description": "The login data",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "nullable": false
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "nullable": false
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": []
+            }
+        },
+        "/api/me": {
+            "get": {
+                "operationId": "api_me_get",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User.jsonld-user.me"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Returns the logged-in user's profile",
+                "description": "Called by the front end right after login: name, roles and manager's name. Never returns the password.",
+                "parameters": []
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Absence-absence.write": {
+                "type": "object",
+                "description": "Absence request submitted by an employee.\n\nCreated as PENDING (BR-01). Its status only changes through the status\ntransition service (BR-08). A request is never deleted, it is cancelled.",
+                "required": [
+                    "absenceType",
+                    "startDate",
+                    "endDate"
+                ],
+                "properties": {
+                    "absenceType": {
+                        "example": "/api/absence_types/1",
+                        "type": "string",
+                        "format": "iri-reference"
+                    },
+                    "startDate": {
+                        "description": "First day of the absence, inclusive.",
+                        "example": "2027-02-08",
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "endDate": {
+                        "description": "Last day of the absence, inclusive. Cannot be before the start date (BR-12).",
+                        "example": "2027-02-09",
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "comment": {
+                        "maxLength": 255,
+                        "example": "Winter holidays",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Absence.DecisionInput-decision.write": {
+                "type": "object",
+                "description": "Absence request submitted by an employee.\n\nCreated as PENDING (BR-01). Its status only changes through the status\ntransition service (BR-08). A request is never deleted, it is cancelled.",
+                "required": [
+                    "outcome"
+                ],
+                "properties": {
+                    "outcome": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "APPROVED",
+                            "REJECTED",
+                            null
+                        ]
+                    },
+                    "comment": {
+                        "maxLength": 255,
+                        "description": "Required when rejecting (BR-37, checked by DecisionService).",
+                        "example": "Busy period, please pick other dates.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Absence.jsonld-absence.read": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "absenceType": {
+                                "example": "/api/absence_types/1",
+                                "type": "string",
+                                "format": "iri-reference"
+                            },
+                            "startDate": {
+                                "description": "First day of the absence, inclusive.",
+                                "example": "2027-02-08",
+                                "type": "string",
+                                "format": "date"
+                            },
+                            "endDate": {
+                                "description": "Last day of the absence, inclusive. Cannot be before the start date (BR-12).",
+                                "example": "2027-02-09",
+                                "type": "string",
+                                "format": "date"
+                            },
+                            "daysCount": {
+                                "description": "Number of working days, computed by the server (BR-16). Whole days only (AS-02).",
+                                "type": "integer"
+                            },
+                            "comment": {
+                                "maxLength": 255,
+                                "example": "Winter holidays",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "readOnly": true,
+                                "default": "PENDING",
+                                "type": "string",
+                                "enum": [
+                                    "PENDING",
+                                    "APPROVED",
+                                    "REJECTED",
+                                    "CANCELLED"
+                                ]
+                            },
+                            "createdAt": {
+                                "readOnly": true,
+                                "description": "Set once in the constructor; there is no setter.",
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updatedAt": {
+                                "readOnly": true,
+                                "description": "Date of the last status change. Null until the request is processed.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "employeeId": {
+                                "readOnly": true,
+                                "description": "Id of the author, so the front end can tell its own requests from its team's.",
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "employeeName": {
+                                "readOnly": true,
+                                "description": "Author's name for managers and HR, without exposing their email or roles.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "latestDecision": {
+                                "readOnly": true,
+                                "description": "Most recent decision, or null while the request has not been processed.",
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Decision.jsonld-absence.read"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "absenceType",
+                            "startDate",
+                            "endDate"
+                        ]
+                    }
+                ],
+                "description": "Absence request submitted by an employee.\n\nCreated as PENDING (BR-01). Its status only changes through the status\ntransition service (BR-08). A request is never deleted, it is cancelled."
+            },
+            "AbsenceType-absence_type.create_absence_type.write": {
+                "type": "object",
+                "description": "Kind of absence an employee can request (paid leave, RTT, sick leave...).\n\nManaged by HR. A type that is in use is deactivated rather than deleted,\nand only active types can be chosen for a new request.",
+                "required": [
+                    "code",
+                    "label"
+                ],
+                "properties": {
+                    "code": {
+                        "maxLength": 20,
+                        "pattern": "^([A-Z][A-Z0-9_]*)$",
+                        "description": "Short unique identifier, e.g. \"PAID_LEAVE\" (BR-71). Set on creation only: the front end\nand the payroll export rely on it, while the label may change.",
+                        "example": "REMOTE_TRAINING",
+                        "type": "string"
+                    },
+                    "label": {
+                        "maxLength": 100,
+                        "description": "Name shown to users, e.g. \"Paid leave\".",
+                        "example": "Remote training",
+                        "type": "string"
+                    },
+                    "deductsFromBalance": {
+                        "description": "Whether approved requests of this type are deducted from the leave balance.",
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "isActive": {
+                        "description": "False when the type can no longer be chosen for new requests.",
+                        "default": true,
+                        "type": "boolean"
+                    }
+                }
+            },
+            "AbsenceType-absence_type.write.jsonMergePatch": {
+                "type": "object",
+                "description": "Kind of absence an employee can request (paid leave, RTT, sick leave...).\n\nManaged by HR. A type that is in use is deactivated rather than deleted,\nand only active types can be chosen for a new request.",
+                "properties": {
+                    "label": {
+                        "maxLength": 100,
+                        "description": "Name shown to users, e.g. \"Paid leave\".",
+                        "example": "Remote training",
+                        "type": "string"
+                    },
+                    "deductsFromBalance": {
+                        "description": "Whether approved requests of this type are deducted from the leave balance.",
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "isActive": {
+                        "description": "False when the type can no longer be chosen for new requests.",
+                        "default": true,
+                        "type": "boolean"
+                    }
+                }
+            },
+            "AbsenceType.jsonld-absence_type.read": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "code": {
+                                "maxLength": 20,
+                                "pattern": "^([A-Z][A-Z0-9_]*)$",
+                                "description": "Short unique identifier, e.g. \"PAID_LEAVE\" (BR-71). Set on creation only: the front end\nand the payroll export rely on it, while the label may change.",
+                                "example": "REMOTE_TRAINING",
+                                "type": "string"
+                            },
+                            "label": {
+                                "maxLength": 100,
+                                "description": "Name shown to users, e.g. \"Paid leave\".",
+                                "example": "Remote training",
+                                "type": "string"
+                            },
+                            "deductsFromBalance": {
+                                "description": "Whether approved requests of this type are deducted from the leave balance.",
+                                "default": false,
+                                "type": "boolean"
+                            },
+                            "isActive": {
+                                "description": "False when the type can no longer be chosen for new requests.",
+                                "default": true,
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "label"
+                        ]
+                    }
+                ],
+                "description": "Kind of absence an employee can request (paid leave, RTT, sick leave...).\n\nManaged by HR. A type that is in use is deactivated rather than deleted,\nand only active types can be chosen for a new request."
+            },
+            "ConstraintViolation": {
+                "type": "object",
+                "description": "Unprocessable entity",
+                "properties": {
+                    "status": {
+                        "default": 422,
+                        "type": "integer"
+                    },
+                    "violations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "propertyPath": {
+                                    "type": "string",
+                                    "description": "The property path of the violation"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "description": "The message associated with the violation"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "description": "The code of the violation"
+                                },
+                                "hint": {
+                                    "type": "string",
+                                    "description": "An extra hint to understand the violation"
+                                },
+                                "payload": {
+                                    "type": "object",
+                                    "additionalProperties": true,
+                                    "description": "The serialized payload of the violation"
+                                }
+                            },
+                            "required": [
+                                "propertyPath",
+                                "message"
+                            ]
+                        }
+                    },
+                    "detail": {
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "type": {
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "title": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "instance": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "ConstraintViolation.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "status": {
+                                "default": 422,
+                                "type": "integer"
+                            },
+                            "violations": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "propertyPath": {
+                                            "type": "string",
+                                            "description": "The property path of the violation"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "The message associated with the violation"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The code of the violation"
+                                        },
+                                        "hint": {
+                                            "type": "string",
+                                            "description": "An extra hint to understand the violation"
+                                        },
+                                        "payload": {
+                                            "type": "object",
+                                            "additionalProperties": true,
+                                            "description": "The serialized payload of the violation"
+                                        }
+                                    },
+                                    "required": [
+                                        "propertyPath",
+                                        "message"
+                                    ]
+                                }
+                            },
+                            "detail": {
+                                "readOnly": true,
+                                "type": "string"
+                            },
+                            "description": {
+                                "readOnly": true,
+                                "type": "string"
+                            },
+                            "type": {
+                                "readOnly": true,
+                                "type": "string"
+                            },
+                            "title": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "instance": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Unprocessable entity"
+            },
+            "Decision.jsonld-absence.read": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "outcome": {
+                                "type": "string",
+                                "enum": [
+                                    "APPROVED",
+                                    "REJECTED"
+                                ]
+                            },
+                            "comment": {
+                                "maxLength": 255,
+                                "description": "Required when the request is rejected (BR-37, checked by the decision service).",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "decidedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Approval or rejection of an absence request by a manager or HR.\n\nImmutable (BR-39): everything is set in the constructor and there are no setters.\nThe author and the date are set by the server (BR-38)."
+            },
+            "Decision.jsonld-decision.read": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "outcome": {
+                                "type": "string",
+                                "enum": [
+                                    "APPROVED",
+                                    "REJECTED"
+                                ]
+                            },
+                            "comment": {
+                                "maxLength": 255,
+                                "description": "Required when the request is rejected (BR-37, checked by the decision service).",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "decidedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "decidedByName": {
+                                "readOnly": true,
+                                "description": "Name of the manager or HR officer who decided, without exposing their account.",
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Approval or rejection of an absence request by a manager or HR.\n\nImmutable (BR-39): everything is set in the constructor and there are no setters.\nThe author and the date are set by the server (BR-38)."
+            },
+            "Error": {
+                "type": "object",
+                "description": "A representation of common errors.",
+                "properties": {
+                    "title": {
+                        "readOnly": true,
+                        "description": "A short, human-readable summary of the problem.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "detail": {
+                        "readOnly": true,
+                        "description": "A human-readable explanation specific to this occurrence of the problem.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "examples": [
+                            404
+                        ],
+                        "default": 400
+                    },
+                    "instance": {
+                        "readOnly": true,
+                        "description": "A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "readOnly": true,
+                        "description": "A URI reference that identifies the problem type",
+                        "type": "string"
+                    }
+                }
+            },
+            "Error.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "readOnly": true,
+                                "description": "A short, human-readable summary of the problem.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "detail": {
+                                "readOnly": true,
+                                "description": "A human-readable explanation specific to this occurrence of the problem.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "examples": [
+                                    404
+                                ],
+                                "default": 400
+                            },
+                            "instance": {
+                                "readOnly": true,
+                                "description": "A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "readOnly": true,
+                                "description": "A URI reference that identifies the problem type",
+                                "type": "string"
+                            },
+                            "description": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "A representation of common errors."
+            },
+            "HydraCollectionBaseSchema": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "view": {
+                                "type": "object",
+                                "properties": {
+                                    "@id": {
+                                        "type": "string",
+                                        "format": "iri-reference"
+                                    },
+                                    "@type": {
+                                        "type": "string"
+                                    },
+                                    "first": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "last": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "previous": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    },
+                                    "next": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "iri-reference"
+                                    }
+                                },
+                                "example": {
+                                    "@id": "string",
+                                    "@type": "string",
+                                    "first": "string",
+                                    "last": "string",
+                                    "previous": "string",
+                                    "next": "string"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "HydraCollectionBaseSchemaNoPagination": {
+                "type": "object",
+                "properties": {
+                    "totalItems": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "search": {
+                        "type": "object",
+                        "properties": {
+                            "@type": {
+                                "type": "string"
+                            },
+                            "template": {
+                                "type": "string"
+                            },
+                            "variableRepresentation": {
+                                "type": "string"
+                            },
+                            "mapping": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "@type": {
+                                            "type": "string"
+                                        },
+                                        "variable": {
+                                            "type": "string"
+                                        },
+                                        "property": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "required": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "HydraItemBaseSchema": {
+                "type": "object",
+                "properties": {
+                    "@context": {
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "@vocab": {
+                                        "type": "string"
+                                    },
+                                    "hydra": {
+                                        "type": "string",
+                                        "enum": [
+                                            "http://www.w3.org/ns/hydra/core#"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "@vocab",
+                                    "hydra"
+                                ],
+                                "additionalProperties": true
+                            }
+                        ]
+                    },
+                    "@id": {
+                        "type": "string"
+                    },
+                    "@type": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "@id",
+                    "@type"
+                ]
+            },
+            "User.jsonld-user.me": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "email": {
+                                "format": "email",
+                                "maxLength": 180,
+                                "description": "Login identifier, unique and stored in lowercase.",
+                                "externalDocs": {
+                                    "url": "https://schema.org/email"
+                                },
+                                "type": "string"
+                            },
+                            "roles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "ROLE_USER",
+                                        "ROLE_ADMIN",
+                                        "ROLE_MANAGER",
+                                        "ROLE_HR"
+                                    ]
+                                },
+                                "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)"
+                            },
+                            "firstName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "lastName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "managerName": {
+                                "readOnly": true,
+                                "description": "Manager's full name, exposed in GET /api/me instead of the manager itself.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "email",
+                            "firstName",
+                            "lastName"
+                        ]
+                    }
+                ],
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure: only GET /api/me (the current user, see MeProvider).\nSerialized fields belong to the \"user:me\" group; the password and plainPassword\nare never part of any read group, so they never appear in a response."
+            }
+        },
+        "responses": {},
+        "parameters": {},
+        "examples": {},
+        "requestBodies": {},
+        "headers": {},
+        "securitySchemes": {
+            "JWT": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "security": [
+        {
+            "JWT": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Absence",
+            "description": "Absence request submitted by an employee.\n\nCreated as PENDING (BR-01). Its status only changes through the status\ntransition service (BR-08). A request is never deleted, it is cancelled."
+        },
+        {
+            "name": "AbsenceType",
+            "description": "Kind of absence an employee can request (paid leave, RTT, sick leave...).\n\nManaged by HR. A type that is in use is deactivated rather than deleted,\nand only active types can be chosen for a new request."
+        },
+        {
+            "name": "Decision",
+            "description": "Approval or rejection of an absence request by a manager or HR.\n\nImmutable (BR-39): everything is set in the constructor and there are no setters.\nThe author and the date are set by the server (BR-38)."
+        },
+        {
+            "name": "User",
+            "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure: only GET /api/me (the current user, see MeProvider).\nSerialized fields belong to the \"user:me\" group; the password and plainPassword\nare never part of any read group, so they never appear in a response."
+        }
+    ],
+    "webhooks": {}
+}

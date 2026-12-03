@@ -20,4 +20,12 @@ return [
         'path' => './assets/home.js',
         'entrypoint' => true,
     ],
+    'login' => [
+        'path' => './assets/login.js',
+        'entrypoint' => true,
+    ],
+    'team' => [
+        'path' => './assets/team.js',
+        'entrypoint' => true,
+    ],
 ];

@@ -19,6 +19,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use App\State\UserPasswordHasherProcessor;
 use App\Validator\ValidManager;
 
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 /**
  * Application account: employee, manager, HR officer or administrator.
  *
@@ -57,6 +58,10 @@ use App\Validator\ValidManager;
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             normalizationContext: ['groups' => ['user:me']],
             provider: MeProvider::class,
+            openapi: new OpenApiOperation(
+                summary: "Returns the logged-in user's profile",
+                description: "Called by the front end right after login: name, roles and manager's name. Never returns the password.",
+            ),
         ),
         new GetCollection(
             security: "is_granted('ROLE_ADMIN')",

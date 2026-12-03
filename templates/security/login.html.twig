@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'login']) }}{% endblock %}
+
+{% block body %}
+    <div class="card bg-base-100 shadow-sm max-w-sm mx-auto">
+        {# Envoyé par assets/login.js à POST /api/login, jamais soumis comme un formulaire classique #}
+        <form class="card-body" data-login-form novalidate>
+            <h1 class="card-title text-2xl">Connexion</h1>
+
+            <div role="alert" class="alert alert-error alert-soft" data-login-error hidden></div>
+
+            <fieldset class="fieldset">
+                <label class="label" for="email">Email</label>
+                <input class="input w-full" type="email" id="email" name="email" autocomplete="username" required autofocus>
+
+                <label class="label mt-2" for="password">Mot de passe</label>
+                <input class="input w-full" type="password" id="password" name="password" autocomplete="current-password" required>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary mt-4">
+                <span class="loading loading-spinner loading-sm" data-login-loading hidden></span>
+                Se connecter
+            </button>
+        </form>
+    </div>
+{% endblock %}

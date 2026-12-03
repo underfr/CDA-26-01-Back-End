@@ -5,6 +5,7 @@ namespace App\Dto;
 use App\Enum\DecisionOutcome;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\ApiProperty;
 
 /**
  * Body of POST /api/absences/{id}/decision.
@@ -19,6 +20,7 @@ final class DecisionInput
         /** Required when rejecting (BR-37, checked by DecisionService). */
         #[Groups(['decision:write'])]
         #[Assert\Length(max: 255)]
+        #[ApiProperty(example: 'Busy period, please pick other dates.')]
         public readonly ?string $comment = null,
     ) {
     }

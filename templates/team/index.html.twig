@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À valider{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'team']) }}{% endblock %}
+
+{% block body %}
+    {# Page « À valider » (managers et RH) : assets/team.js remplit la liste et bascule entre les états #}
+    <div data-team>
+        <div data-state="loading" class="flex items-center gap-3">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Chargement…</span>
+        </div>
+
+        <div data-state="error" hidden>
+            <div role="alert" class="alert alert-error alert-soft">
+                <span data-error-message></span>
+            </div>
+        </div>
+
+        <div data-state="forbidden" hidden>
+            <div role="alert" class="alert alert-warning alert-soft">
+                <span>Cette page est réservée aux managers et aux RH.</span>
+            </div>
+        </div>
+
+        <section class="card bg-base-100 shadow-sm" data-state="ready" hidden>
+            <div class="card-body">
+                <h1 class="card-title text-2xl">Demandes à valider</h1>
+
+                <div role="alert" class="alert alert-success alert-soft" data-decision-success hidden></div>
+
+                <p class="py-6 text-center text-base-content/70" data-empty hidden>Aucune demande en attente.</p>
+
+                <div class="overflow-x-auto" data-table>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Salarié</th>
+                            <th>Type</th>
+                            <th>Période</th>
+                            <th>Jours ouvrés</th>
+                            <th>Commentaire</th>
+                            <th><span class="sr-only">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody data-request-list></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        {# Une ligne du tableau, clonée par assets/team.js pour chaque demande #}
+        <template data-request-row>
+            <tr>
+                <td class="font-medium" data-employee></td>
+                <td data-type></td>
+                <td class="whitespace-nowrap"><span data-start></span> → <span data-end></span></td>
+                <td data-days></td>
+                <td class="text-sm text-base-content/70" data-comment></td>
+                <td>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" class="btn btn-success btn-sm" data-approve>Valider</button>
+                        <button type="button" class="btn btn-error btn-outline btn-sm" data-reject>Refuser</button>
+                    </div>
+                </td>
+            </tr>
+        </template>
+
+        {# Même fenêtre pour valider et refuser : assets/team.js adapte le titre et le bouton #}
+        <dialog class="modal" data-decision-dialog>
+            <form class="modal-box" data-decision-form novalidate>
+                <h3 class="text-lg font-bold" data-decision-title></h3>
+                <p class="py-2" data-decision-summary></p>
+
+                <div role="alert" class="alert alert-error alert-soft" data-decision-error hidden></div>
+
+                <fieldset class="fieldset">
+                    <label class="label" for="decisionComment" data-comment-label></label>
+                    <textarea class="textarea w-full" id="decisionComment" name="comment" rows="3" maxlength="255"></textarea>
+                </fieldset>
+
+                <div class="modal-action">
+                    <button type="button" class="btn" data-decision-close>Retour</button>
+                    <button type="submit" class="btn" data-decision-confirm></button>
+                </div>
+            </form>
+            <form method="dialog" class="modal-backdrop">
+                <button>Fermer</button>
+            </form>
+        </dialog>
+    </div>
+{% endblock %}

@@ -7,6 +7,11 @@ use App\Repository\DecisionRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Serializer\Attribute\Groups;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use ApiPlatform\OpenApi\Model\Response as OpenApiResponse;
 
 /**
  * Approval or rejection of an absence request by a manager or HR.
@@ -15,6 +20,30 @@ use Symfony\Component\Serializer\Attribute\Groups;
  * The author and the date are set by the server (BR-38).
  */
 #[ORM\Entity(repositoryClass: DecisionRepository::class)]
+#[ApiResource(
+    operations: [
+        // History of a request, oldest first (BR-40), for whoever may see the request (ABSENCE_VIEW)
+        new GetCollection(
+            uriTemplate: '/absences/{absenceId}/decisions',
+            uriVariables: [
+                'absenceId' => new Link(
+                    fromClass: Absence::class,
+                    toProperty: 'absence',
+                    security: "is_granted('ABSENCE_VIEW', absence)",
+                ),
+            ],
+            order: ['decidedAt' => 'ASC'],
+            paginationEnabled: false,
+            openapi: new OpenApiOperation(
+                summary: 'Lists the decisions taken on a request',
+                description: "Oldest first. Same access as the request: the author, the author's manager and HR "
+                .'(403 otherwise).',
+                responses: [404 => new OpenApiResponse('Unknown request')],
+            ),
+        ),
+    ],
+    normalizationContext: ['groups' => ['decision:read']],
+)]
 class Decision
 {
     #[ORM\Id]
@@ -34,7 +63,7 @@ class Decision
     private User $decidedBy;
 
     #[ORM\Column(length: 20, enumType: DecisionOutcome::class)]
-    #[Groups(['absence:read'])]
+    #[Groups(['absence:read', 'decision:read'])]
     private DecisionOutcome $outcome;
 
     /**
@@ -42,11 +71,11 @@ class Decision
      */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
-    #[Groups(['absence:read'])]
+    #[Groups(['absence:read', 'decision:read'])]
     private ?string $comment;
 
     #[ORM\Column]
-    #[Groups(['absence:read'])]
+    #[Groups(['absence:read', 'decision:read'])]
     private \DateTimeImmutable $decidedAt;
 
     public function __construct(Absence $absence, User $decidedBy, DecisionOutcome $outcome, \DateTimeImmutable $decidedAt, ?string $comment = null)
@@ -87,5 +116,16 @@ class Decision
     public function getDecidedAt(): \DateTimeImmutable
     {
         return $this->decidedAt;
+    }
+
+    /**
+     * Name of the manager or HR officer who decided, without exposing their account.
+     *
+     * @return string "First Last"
+     */
+    #[Groups(['decision:read'])]
+    public function getDecidedByName(): string
+    {
+        return $this->decidedBy->getFirstName().' '.$this->decidedBy->getLastName();
     }
 }
