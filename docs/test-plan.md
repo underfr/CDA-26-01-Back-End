@@ -284,7 +284,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-01 | Nouvelle demande créée au statut PENDING | UT-AR-01, UT-AR-10, UT-AB-01 |
 | BR-02 | PENDING → APPROVED par un valideur | UT-ST-01, UT-DE-01 |
 | BR-03 | PENDING → REJECTED par un valideur | UT-ST-02, UT-DE-02 |
-| BR-04 | PENDING → CANCELLED par l'auteur uniquement | UT-ST-03, UT-VO-08, UT-VO-09, UT-VO-11 |
+| BR-04 | PENDING → CANCELLED par l'auteur ou les RH | UT-ST-03, UT-VO-08, UT-VO-09, UT-VO-11 |
 | BR-05 | APPROVED → CANCELLED par les RH uniquement | UT-ST-04, UT-VO-09, UT-VO-10 |
 | BR-06 | REJECTED et CANCELLED sont finaux | UT-ST-07, UT-ST-08 |
 | BR-07 | Toute autre transition est interdite | UT-ST-05, UT-ST-06, UT-ST-09 |
@@ -348,7 +348,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-92 | Export paie réservé aux RH, absences APPROVED du mois *(complémentaire)* | UT-PE-01 à 04, FT-32, FT-33 |
 | BR-100 | 401 : jeton absent, invalide ou expiré | UT-VO-07, FT-01, FT-02, FT-35 |
 | BR-101 | 403 : rôle insuffisant | FT-08, FT-18, FT-22, FT-30, FT-32 |
-| BR-102 | 403 ou 404 : ressource hors périmètre | FT-13 |
+| BR-102 | 403 : ressource hors périmètre (choix de l'équipe) | FT-13 |
 | BR-103 | 422 : données invalides ou règle métier non respectée | FT-26 |
 | BR-104 | 409 : décision sur une demande déjà traitée | UT-DE-06, FT-27 |
 | BR-105 | Pas de fuite d'informations dans les erreurs | FT-29 |
