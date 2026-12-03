@@ -1312,6 +1312,401 @@
                 "description": "Called by the front end right after login: name, roles and manager's name. Never returns the password.",
                 "parameters": []
             }
+        },
+        "/api/users": {
+            "get": {
+                "operationId": "api_users_get_collection",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "User.jsonld-user.read collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/User.jsonld-user.read"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Lists the user accounts (administrator)",
+                "description": "Administrator only (403). `manager` is the IRI of the account's manager.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_users_post",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "User resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User.jsonld-user.read_validation.Default_user.create"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Creates a user account (administrator)",
+                "description": "Administrator only (403). `plainPassword` is required (8 characters minimum); it is hashed by the server and never returned. The email must be unique.\n\n`manager`: IRI of an active account with ROLE_MANAGER (see GET /api/users), or null. An administrator has no manager, nobody is their own manager and the chain cannot loop (422).",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new User resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/User-user.write_validation.Default_user.create"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/users/{id}": {
+            "get": {
+                "operationId": "api_users_id_get",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User.jsonld-user.read"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Shows a user account (administrator)",
+                "description": "Administrator only (403). The password is never returned.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "api_users_id_patch",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User resource updated",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User.jsonld-user.read"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired JWT token"
+                    }
+                },
+                "summary": "Updates a user account (administrator)",
+                "description": "Administrator only (403). Send only the fields to change; `plainPassword` sets a new password. An account is never deleted: set `isActive` to false and the user can no longer log in. An administrator cannot deactivate their own account or remove their own ROLE_ADMIN (403). Same rules as creation for the email and the manager (422).",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "User identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The updated User resource",
+                    "content": {
+                        "application/merge-patch+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/User-user.write.jsonMergePatch"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
         }
     },
     "components": {
@@ -2046,6 +2441,136 @@
                     "@type"
                 ]
             },
+            "User-user.write.jsonMergePatch": {
+                "type": "object",
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it.",
+                "properties": {
+                    "email": {
+                        "format": "email",
+                        "maxLength": 180,
+                        "description": "Login identifier, unique and stored in lowercase.",
+                        "externalDocs": {
+                            "url": "https://schema.org/email"
+                        },
+                        "type": "string"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "ROLE_USER",
+                                "ROLE_ADMIN",
+                                "ROLE_MANAGER",
+                                "ROLE_HR"
+                            ]
+                        },
+                        "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)",
+                        "example": [
+                            "ROLE_MANAGER"
+                        ]
+                    },
+                    "plainPassword": {
+                        "minLength": 8,
+                        "description": "Plain password sent by the client. Not persisted (no ORM column):\nit is hashed into $password, then cleared.",
+                        "example": "ChangeMe2026",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "firstName": {
+                        "maxLength": 50,
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "maxLength": 50,
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "description": "False when the account is deactivated (used instead of deleting it).",
+                        "default": true,
+                        "type": "boolean"
+                    },
+                    "manager": {
+                        "description": "Manager in charge of this user's absence requests.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": null
+                    }
+                }
+            },
+            "User-user.write_validation.Default_user.create": {
+                "type": "object",
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it.",
+                "required": [
+                    "email",
+                    "plainPassword",
+                    "firstName",
+                    "lastName"
+                ],
+                "properties": {
+                    "email": {
+                        "format": "email",
+                        "maxLength": 180,
+                        "description": "Login identifier, unique and stored in lowercase.",
+                        "externalDocs": {
+                            "url": "https://schema.org/email"
+                        },
+                        "type": "string"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "ROLE_USER",
+                                "ROLE_ADMIN",
+                                "ROLE_MANAGER",
+                                "ROLE_HR"
+                            ]
+                        },
+                        "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)",
+                        "example": [
+                            "ROLE_MANAGER"
+                        ]
+                    },
+                    "plainPassword": {
+                        "minLength": 8,
+                        "description": "Plain password sent by the client. Not persisted (no ORM column):\nit is hashed into $password, then cleared.",
+                        "example": "ChangeMe2026",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "firstName": {
+                        "maxLength": 50,
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "maxLength": 50,
+                        "type": "string"
+                    },
+                    "isActive": {
+                        "description": "False when the account is deactivated (used instead of deleting it).",
+                        "default": true,
+                        "type": "boolean"
+                    },
+                    "manager": {
+                        "description": "Manager in charge of this user's absence requests.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": null
+                    }
+                }
+            },
             "User.jsonld-user.me": {
                 "allOf": [
                     {
@@ -2078,7 +2603,10 @@
                                         "ROLE_HR"
                                     ]
                                 },
-                                "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)"
+                                "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)",
+                                "example": [
+                                    "ROLE_MANAGER"
+                                ]
                             },
                             "firstName": {
                                 "maxLength": 50,
@@ -2104,7 +2632,157 @@
                         ]
                     }
                 ],
-                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure: only GET /api/me (the current user, see MeProvider).\nSerialized fields belong to the \"user:me\" group; the password and plainPassword\nare never part of any read group, so they never appear in a response."
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it."
+            },
+            "User.jsonld-user.read": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "email": {
+                                "format": "email",
+                                "maxLength": 180,
+                                "description": "Login identifier, unique and stored in lowercase.",
+                                "externalDocs": {
+                                    "url": "https://schema.org/email"
+                                },
+                                "type": "string"
+                            },
+                            "roles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "ROLE_USER",
+                                        "ROLE_ADMIN",
+                                        "ROLE_MANAGER",
+                                        "ROLE_HR"
+                                    ]
+                                },
+                                "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)",
+                                "example": [
+                                    "ROLE_MANAGER"
+                                ]
+                            },
+                            "firstName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "lastName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "isActive": {
+                                "description": "False when the account is deactivated (used instead of deleting it).",
+                                "default": true,
+                                "type": "boolean"
+                            },
+                            "createdAt": {
+                                "readOnly": true,
+                                "description": "Set once in the constructor; there is no setter.",
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "manager": {
+                                "description": "Manager in charge of this user's absence requests.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": null
+                            }
+                        },
+                        "required": [
+                            "email",
+                            "firstName",
+                            "lastName"
+                        ]
+                    }
+                ],
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it."
+            },
+            "User.jsonld-user.read_validation.Default_user.create": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "email": {
+                                "format": "email",
+                                "maxLength": 180,
+                                "description": "Login identifier, unique and stored in lowercase.",
+                                "externalDocs": {
+                                    "url": "https://schema.org/email"
+                                },
+                                "type": "string"
+                            },
+                            "roles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "ROLE_USER",
+                                        "ROLE_ADMIN",
+                                        "ROLE_MANAGER",
+                                        "ROLE_HR"
+                                    ]
+                                },
+                                "description": "Roles granted on top of ROLE_USER (ROLE_MANAGER, ROLE_HR, ROLE_ADMIN)",
+                                "example": [
+                                    "ROLE_MANAGER"
+                                ]
+                            },
+                            "firstName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "lastName": {
+                                "maxLength": 50,
+                                "type": "string"
+                            },
+                            "isActive": {
+                                "description": "False when the account is deactivated (used instead of deleting it).",
+                                "default": true,
+                                "type": "boolean"
+                            },
+                            "createdAt": {
+                                "readOnly": true,
+                                "description": "Set once in the constructor; there is no setter.",
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "manager": {
+                                "description": "Manager in charge of this user's absence requests.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": null
+                            }
+                        },
+                        "required": [
+                            "email",
+                            "firstName",
+                            "lastName"
+                        ]
+                    }
+                ],
+                "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it."
             }
         },
         "responses": {},
@@ -2140,7 +2818,7 @@
         },
         {
             "name": "User",
-            "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure: only GET /api/me (the current user, see MeProvider).\nSerialized fields belong to the \"user:me\" group; the password and plainPassword\nare never part of any read group, so they never appear in a response."
+            "description": "Application account: employee, manager, HR officer or administrator.\n\nUsers log in with their email and a hashed password. Their roles decide what\nthey are allowed to do; ROLE_USER (employee) is always granted.\nA user may report to a manager, who handles their absence requests.\nAccounts are deactivated rather than deleted, so their absence history is kept.\n\nAPI exposure:\n- GET /api/me: the current user, for any logged-in user (see MeProvider);\n- GET, POST and PATCH on /api/users: account management, administrator only.\n  There is no DELETE operation: an account is deactivated with isActive = false.\n\nSerialization groups:\n- \"user:me\" and \"user:read\" decide what is returned, \"user:write\" what is accepted;\n- plainPassword is write-only; it is hashed into $password by UserPasswordHasherProcessor;\n- $password belongs to no group, so it is never returned nor accepted.\n\nThe manager is always exchanged as an IRI (/api/users/{id}), never as an\nembedded object, so the management chain is not exposed and no account can\nbe created through it."
         }
     ],
     "webhooks": {}
