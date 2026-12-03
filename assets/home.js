@@ -3,7 +3,7 @@
  */
 import { api } from './api.js';
 import { requireUser } from './auth.js';
-import { errorMessage, frenchDate, showState } from './ui.js';
+import { clearFormErrors, errorMessage, frenchDate, showFormErrors, showState } from './ui.js';
 
 const STATUSES = {
     PENDING: { label: 'En attente', badge: 'badge-warning' },
@@ -14,7 +14,6 @@ const STATUSES = {
 
 const page = document.querySelector('[data-home]');
 const form = page.querySelector('[data-request-form]');
-const formError = form.querySelector('[data-form-error]');
 const formSuccess = form.querySelector('[data-form-success]');
 const list = page.querySelector('[data-request-list]');
 const rowTemplate = page.querySelector('[data-request-row]');
@@ -34,7 +33,7 @@ async function init() {
             return; // redirigé vers la connexion
         }
         if (user.roles.includes('ROLE_ADMIN')) {
-            showState(page, 'admin');
+            window.location.replace('/admin/users'); // l'administrateur ne pose pas d'absence : page des comptes (FRONT-5)
             return;
         }
 
@@ -109,7 +108,7 @@ form.startDate.addEventListener('change', () => {
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    clearFormErrors();
+    clearFormErrors(form);
     formSuccess.hidden = true;
 
     if (!form.reportValidity()) {
@@ -128,7 +127,7 @@ form.addEventListener('submit', async (event) => {
         formSuccess.hidden = false;
         await loadRequests();
     } catch (error) {
-        showFormErrors(error);
+        showFormErrors(form, error);
     } finally {
         setFormLoading(false);
     }
@@ -137,34 +136,6 @@ form.addEventListener('submit', async (event) => {
 function setFormLoading(loading) {
     form.querySelector('button[type="submit"]').disabled = loading;
     form.querySelector('[data-form-loading]').hidden = !loading;
-}
-
-function clearFormErrors() {
-    formError.hidden = true;
-    form.querySelectorAll('[data-field-error]').forEach((el) => {
-        el.hidden = true;
-    });
-}
-
-// 422 : chaque erreur de validation sous son champ ; une règle métier (sans champ) en haut du formulaire
-function showFormErrors(error) {
-    const violations = error.data?.violations ?? [];
-    const withoutField = [];
-
-    for (const { propertyPath, message } of violations) {
-        const slot = form.querySelector(`[data-field-error="${propertyPath}"]`);
-        if (slot) {
-            slot.textContent = message;
-            slot.hidden = false;
-        } else {
-            withoutField.push(message);
-        }
-    }
-
-    if (violations.length === 0 || withoutField.length > 0) {
-        formError.textContent = withoutField.join(' ') || errorMessage(error);
-        formError.hidden = false;
-    }
 }
 
 function openCancelDialog(request) {

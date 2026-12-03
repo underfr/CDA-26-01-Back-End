@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comptes{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'admin']) }}{% endblock %}
+
+{% block body %}
+    {# Page « Comptes » (administrateur) : assets/admin.js remplit la liste et bascule entre les états #}
+    <div data-admin>
+        <div data-state="loading" class="flex items-center gap-3">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Chargement…</span>
+        </div>
+
+        <div data-state="error" hidden>
+            <div role="alert" class="alert alert-error alert-soft">
+                <span data-error-message></span>
+            </div>
+        </div>
+
+        <div data-state="forbidden" hidden>
+            <div role="alert" class="alert alert-warning alert-soft">
+                <span>Cette page est réservée à l'administrateur.</span>
+            </div>
+        </div>
+
+        <div data-state="ready" class="grid gap-6 lg:grid-cols-3" hidden>
+            <section class="card bg-base-100 shadow-sm self-start">
+                <form class="card-body" data-user-form novalidate>
+                    <h2 class="card-title">Nouveau compte</h2>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-form-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-form-success hidden></div>
+
+                    <fieldset class="fieldset">
+                        <label class="label" for="firstName">Prénom</label>
+                        <input class="input w-full" id="firstName" name="firstName" maxlength="50" autocomplete="off" required>
+                        <p class="text-error text-sm" data-field-error="firstName" hidden></p>
+
+                        <label class="label mt-2" for="lastName">Nom</label>
+                        <input class="input w-full" id="lastName" name="lastName" maxlength="50" autocomplete="off" required>
+                        <p class="text-error text-sm" data-field-error="lastName" hidden></p>
+
+                        <label class="label mt-2" for="email">Email</label>
+                        <input class="input w-full" type="email" id="email" name="email" maxlength="180" autocomplete="off" required>
+                        <p class="text-error text-sm" data-field-error="email" hidden></p>
+
+                        <label class="label mt-2" for="plainPassword">Mot de passe (8 caractères minimum)</label>
+                        <input class="input w-full" type="password" id="plainPassword" name="plainPassword" minlength="8" autocomplete="new-password" required>
+                        <p class="text-error text-sm" data-field-error="plainPassword" hidden></p>
+
+                        <label class="label mt-2" for="role">Rôle</label>
+                        <select class="select w-full" id="role" name="role">
+                            <option value="">Salarié</option>
+                            <option value="ROLE_MANAGER">Manager</option>
+                            <option value="ROLE_HR">RH</option>
+                            <option value="ROLE_ADMIN">Admin</option>
+                        </select>
+                        <p class="text-error text-sm" data-field-error="roles" hidden></p>
+
+                        <label class="label mt-2" for="manager">Manager</label>
+                        <select class="select w-full" id="manager" name="manager">
+                            <option value="">Aucun (demandes traitées par les RH)</option>
+                        </select>
+                        <p class="text-error text-sm" data-field-error="manager" hidden></p>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <span class="loading loading-spinner loading-sm" data-form-loading hidden></span>
+                        Créer le compte
+                    </button>
+                </form>
+            </section>
+
+            <section class="card bg-base-100 shadow-sm self-start lg:col-span-2">
+                <div class="card-body">
+                    <h1 class="card-title text-2xl">Comptes</h1>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-list-error hidden></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Compte</th>
+                                <th>Rôle</th>
+                                <th>Manager</th>
+                                <th>Statut</th>
+                                <th><span class="sr-only">Actions</span></th>
+                            </tr>
+                            </thead>
+                            <tbody data-user-list></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# Une ligne du tableau, clonée par assets/admin.js pour chaque compte #}
+        <template data-user-row>
+            <tr>
+                <td>
+                    <div class="font-medium whitespace-nowrap" data-name></div>
+                    <div class="text-sm text-base-content/70 break-all" data-email></div>
+                </td>
+                <td data-account-role></td>
+                <td class="whitespace-nowrap" data-manager></td>
+                <td><span class="badge badge-soft" data-status></span></td>
+                <td>
+                    <div class="flex justify-end">
+                        <button type="button" class="btn btn-outline btn-sm" data-toggle hidden></button>
+                    </div>
+                </td>
+            </tr>
+        </template>
+    </div>
+{% endblock %}
