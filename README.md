@@ -17,6 +17,7 @@ Réalisé avec Symfony 8.1, API Platform 5 et MySQL 8.4.
 - [Base de données](#base-de-données)
 - [Lancer l'application](#lancer-lapplication)
 - [Authentification](#authentification)
+- [Gestion des comptes](#gestion-des-comptes)
 - [Tests](#tests)
 - [Documentation](#documentation)
 - [Workflow Git](#workflow-git)
@@ -130,10 +131,11 @@ php bin/console doctrine:fixtures:load --no-interaction
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Administrateur | `admin@example.com` | `password` |
-| RH | `hr@example.com` | `password` |
-| Manager | `manager@example.com` | `password` |
-| Salarié | `employee@example.com` | `password` |
+| Administrateur | `adm@example.com` | `password` |
+| RH | `hr1@example.com`, `hr2@example.com` | `password` |
+| Manager | `m1@example.com` (équipe : E1, E2), `m2@example.com` (manager de M1 ; équipe : E3, E4, E5) | `password` |
+| Salarié | `e1@example.com` à `e4@example.com` | `password` |
+| Salarié désactivé | `e5@example.com` (ne peut pas se connecter) | `password` |
 
 Ces comptes sont **uniquement des données de démonstration** et ne doivent jamais être utilisés en production.
 
@@ -167,7 +169,7 @@ POST /api/login
 Content-Type: application/json
 
 {
-  "email": "employee@example.com",
+  "email": "e1@example.com",
   "password": "password"
 }
 ```
@@ -262,6 +264,62 @@ Un compte désactivé (`isActive = false`) ne peut pas se connecter. La vérific
 | `401` | `Expired JWT Token` | Token plus ancien que sa durée de vie |
 | `403` | — | Utilisateur connecté, mais son rôle n'autorise pas l'action |
 | `405` | — | Mauvaise méthode HTTP (par exemple `GET /api/login`) |
+
+## Gestion des comptes
+
+Réservée à l'administrateur (`ROLE_ADMIN`) : tout autre compte reçoit `403`.
+
+| Méthode | Route | Action |
+|---|---|---|
+| `GET` | `/api/users` | Lister les comptes |
+| `GET` | `/api/users/{id}` | Consulter un compte |
+| `POST` | `/api/users` | Créer un compte |
+| `PATCH` | `/api/users/{id}` | Modifier un compte : rôles, manager, activation, mot de passe |
+
+Il n'y a pas de suppression (`DELETE` renvoie `405`) : un compte est **désactivé**, ce qui conserve
+l'historique de ses absences.
+
+### Créer un compte
+
+```http
+POST /api/users
+Authorization: Bearer <token>
+Content-Type: application/ld+json
+
+{
+  "email": "lea@example.com",
+  "firstName": "Léa",
+  "lastName": "Roux",
+  "plainPassword": "Secret123",
+  "roles": [],
+  "manager": "/api/users/7"
+}
+```
+
+Réponse `201 Created` : le compte créé, sans aucun champ de mot de passe.
+
+### Désactiver un compte
+
+```http
+PATCH /api/users/13
+Authorization: Bearer <token>
+Content-Type: application/merge-patch+json
+
+{ "isActive": false }
+```
+
+Seuls les champs envoyés sont modifiés. Le compte ne peut plus se connecter (voir [Comptes désactivés](#comptes-désactivés)).
+
+### Règles
+
+- `plainPassword` : obligatoire à la création, 8 caractères minimum. Il est haché avant l'enregistrement
+  et n'est jamais renvoyé. Au `PATCH`, il est facultatif : sans lui, le mot de passe ne change pas.
+- `manager` : envoyé et renvoyé sous forme d'IRI (`/api/users/{id}`). Le manager doit être actif et avoir
+  `ROLE_MANAGER`, sans créer de boucle hiérarchique ; un administrateur n'a pas de manager. Sinon : `422`.
+- Un administrateur ne peut ni désactiver son propre compte ni retirer son propre `ROLE_ADMIN` (`403`) :
+  la gestion des comptes ne peut pas se retrouver bloquée.
+- `Content-Type` : `application/ld+json` pour `POST`, `application/merge-patch+json` pour `PATCH`
+  (sinon `415`).
 
 ## Tests
 
