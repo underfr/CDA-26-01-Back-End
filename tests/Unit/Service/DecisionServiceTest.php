@@ -16,24 +16,35 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use App\Entity\AbsenceType;
+use App\Entity\LeaveBalance;
+use App\Repository\LeaveBalanceRepository;
+use App\Service\LeaveBalanceService;
 
 /**
  * Unit tests for DecisionService (test plan references: UT-DE-xx).
- * M1 decides on request A1 of E1, which is PENDING.
+ * M1 decides on request A1 of E1, which is PENDING: 5 days of paid leave from 07/12/2026.
+ * E1 has 25 days of paid leave, none taken. LeaveBalanceService is final, so the real one
+ * is used, with a stub of its repository.
  */
 final class DecisionServiceTest extends TestCase
 {
     private MockClock $clock;
     private User $manager;
     private Absence $absence;
+    private LeaveBalance $balance;
 
     protected function setUp(): void
     {
         $this->clock = new MockClock('2026-12-01 10:00:00', 'Europe/Paris');
         $this->manager = (new User())->setEmail('m1@example.com');
-        $this->absence = (new Absence())->setEmployee((new User())->setEmail('e1@example.com')->setManager($this->manager));
+        $this->absence = (new Absence())
+            ->setEmployee((new User())->setEmail('e1@example.com')->setManager($this->manager))
+            ->setAbsenceType((new AbsenceType())->setCode('PAID_LEAVE')->setLabel('Congés payés')->setDeductsFromBalance(true))
+            ->setStartDate(new \DateTimeImmutable('2026-12-07'))
+            ->setDaysCount(5);
+        $this->balance = (new LeaveBalance())->setYear(2026)->setAcquired(25)->setTaken(0);
     }
-
     #[TestDox('UT-DE-01 Approving creates the decision and approves the request')]
     public function testApproveCreatesDecisionAndApprovesRequest(): void
     {
@@ -52,6 +63,7 @@ final class DecisionServiceTest extends TestCase
         self::assertEquals($this->clock->now(), $decision->getDecidedAt());
         self::assertSame(AbsenceStatus::Approved, $this->absence->getStatus());
         self::assertSame([$decision], $this->absence->getDecisions()->toArray());
+        self::assertSame(5, $this->balance->getTaken()); // BR-83
     }
 
     #[TestDox('UT-DE-02 Rejecting with a comment creates the decision and rejects the request')]
@@ -102,6 +114,18 @@ final class DecisionServiceTest extends TestCase
         yield 'UT-DE-07 A decision on a cancelled request is refused' => [AbsenceStatus::Cancelled];
     }
 
+    #[TestDox('UT-DE-08 Approving with too few days left is refused and the request stays PENDING')]
+    public function testApproveWithInsufficientBalanceIsRefused(): void
+    {
+        // Arrange: 2 days left for 5 requested
+        $this->balance->setTaken(23);
+
+        // Act + Assert
+        $this->assertRefused(BusinessRuleException::class, DecisionOutcome::Approved);
+        self::assertSame(AbsenceStatus::Pending, $this->absence->getStatus());
+        self::assertSame(23, $this->balance->getTaken());
+    }
+
     #[DataProvider('processedRequestProvider')]
     #[TestDox('$_dataName')]
     public function testDecisionOnProcessedRequestIsRefused(AbsenceStatus $status): void
@@ -120,7 +144,19 @@ final class DecisionServiceTest extends TestCase
             new AbsenceStatusTransition($this->clock),
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             $this->clock,
+            new LeaveBalanceService($this->balanceRepository()),
         );
+    }
+
+    /**
+     * Always returns the balance of E1, whatever the criteria.
+     */
+    private function balanceRepository(): LeaveBalanceRepository
+    {
+        $repository = self::createStub(LeaveBalanceRepository::class);
+        $repository->method('findOneBy')->willReturn($this->balance);
+
+        return $repository;
     }
 
     /**
@@ -135,7 +171,7 @@ final class DecisionServiceTest extends TestCase
 
         try {
             $this->service($entityManager)->decide($this->absence, $this->manager, $outcome, $comment);
-            self::fail($exception.' was expected.');
+            self::fail($exception . ' was expected.');
         } catch (BusinessRuleException $e) {
             self::assertInstanceOf($exception, $e);
         }

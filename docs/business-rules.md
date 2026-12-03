@@ -31,7 +31,7 @@ Les numéros vont par domaine, avec des trous pour en ajouter : 01-23 demandes, 
 |---|---|---|
 | Salarié | `ROLE_USER` | Se connecter ; consulter son profil ; déposer une demande ; suivre ses demandes, leur statut et l'historique des décisions ; annuler une demande tant qu'elle n'est pas validée |
 | Manager | `ROLE_MANAGER` | Tout ce que fait un salarié ; consulter les demandes de son équipe ; valider ou refuser les demandes en attente de son équipe |
-| RH | `ROLE_HR` | Tout ce que fait un salarié ; consulter toutes les demandes ; valider ou refuser toute demande en attente, sauf les siennes ; annuler toute demande, y compris validée ; gérer les types d'absence |
+| RH | `ROLE_HR` | Tout ce que fait un salarié ; consulter toutes les demandes ; valider ou refuser toute demande en attente, sauf les siennes ; annuler toute demande, y compris validée ; gérer les types d'absence ; consulter et corriger les soldes *(complémentaire)* |
 | Administrateur | `ROLE_ADMIN` | Gérer les comptes (créer, modifier, désactiver) ; ne dépose ni ne traite aucune demande d'absence |
 
 Un manager et un RH sont aussi des salariés : ils déposent leurs propres demandes, traitées par un autre valideur (BR-33, BR-34).
@@ -94,7 +94,7 @@ stateDiagram-v2
 | BR-38 | La décision enregistre son auteur (l'utilisateur connecté) et sa date, fixés par le serveur. | `DecisionService` | ✅ |
 | BR-39 | Une décision est immuable : ni modification ni suppression (DELETE → 405). | `Decision` (aucun setter, aucune opération d'écriture) | ✅ |
 | BR-40 | L'historique des décisions d'une demande est consultable, du plus ancien au plus récent, avec les mêmes droits que la demande. | `GET /api/absences/{id}/decisions` | ✅ |
-| BR-41 | Valider une demande décomptée exige un solde suffisant. | — | 🟡 Dépend des soldes (API-9) |
+| BR-41 | Valider une demande décomptée exige un solde suffisant. | `DecisionService`, `LeaveBalanceService` | ✅ |
 
 ## 5. Droits d'accès
 
@@ -142,21 +142,22 @@ Résumé des droits sur les demandes d'absence :
 | BR-71 | Le code est unique, en majuscules, chiffres et `_` (ex. `PAID_LEAVE`), et ne change plus après la création ; le libellé est obligatoire. | `AbsenceType` | ✅ |
 | BR-72 | Un type n'est jamais supprimé (DELETE → 405) : il est désactivé. | Aucune opération DELETE sur `AbsenceType` | ✅ |
 | BR-73 | Un type désactivé n'est plus proposé ni accepté pour une nouvelle demande. | Filtre `?isActive=true`, `AbsenceRequestService` | ✅ |
-| BR-74 | `deductsFromBalance` indique si les demandes de ce type sont décomptées du solde. | `AbsenceType` | ✅ Champ en place, utilisé par les soldes (🟡) |
+| BR-74 | `deductsFromBalance` indique si les demandes de ce type sont décomptées du solde. | `AbsenceType`, `LeaveBalanceService`, `LeaveBalanceAllocator` | ✅ |
 
 ## 8. Soldes, calendrier et export (complémentaire)
 
-Ces règles décrivent les fonctionnalités complémentaires (API-9 à API-11). Elles ne sont pas implémentées.
+Ces règles décrivent les fonctionnalités complémentaires (API-9 à API-11). Les soldes (BR-80 à BR-87) sont implémentés par API-9 ; le calendrier partagé et l'export paie (BR-90 à BR-92) ne le sont pas.
 
 | N° | Règle | État |
 |---|---|---|
-| BR-80 | Un seul solde par salarié, type d'absence et année. | 🟡 |
-| BR-81 | Le solde restant vaut acquis − pris, et n'est jamais négatif. | 🟡 |
-| BR-82 | La validation d'une demande décomptée exige un solde restant suffisant. | 🟡 |
-| BR-83 | La validation augmente les jours pris. | 🟡 |
-| BR-84 | L'annulation d'une demande validée recrédite ses jours. | 🟡 |
-| BR-85 | Une demande est comptée sur l'année de sa date de début. | 🟡 |
-| BR-86 | Seuls les RH créent et ajustent les soldes. | 🟡 |
+| BR-80 | Un seul solde par salarié, type d'absence et année. | ✅ `LeaveBalance` (contrainte d'unicité) |
+| BR-81 | Le solde restant vaut acquis − pris, et n'est jamais négatif. | ✅ `LeaveBalance::getRemaining()`, validation de `taken` |
+| BR-82 | La validation d'une demande décomptée exige un solde restant suffisant. | ✅ `LeaveBalanceService::deduct()` (422) |
+| BR-83 | La validation augmente les jours pris. | ✅ `DecisionService`, `LeaveBalanceService::deduct()` |
+| BR-84 | L'annulation d'une demande validée recrédite ses jours. | ✅ `AbsenceCancelProcessor`, `LeaveBalanceService::credit()` |
+| BR-85 | Une demande est comptée sur l'année de sa date de début. | ✅ `LeaveBalanceService` |
+| BR-86 | Les soldes sont attribués automatiquement (BR-87, AS-12). Seuls les RH peuvent corriger les jours acquis d'un solde, sans descendre sous les jours pris. | ✅ `PATCH /api/leave_balances/{id}`, pas de POST ni de DELETE |
+| BR-87 | Les soldes de l'année sont créés automatiquement : à la création d'un compte, et pour tous les comptes actifs au changement d'année. L'administrateur n'en a pas (BR-19). Un solde existant n'est jamais écrasé. | ✅ `LeaveBalanceAllocator`, `UserCreateProcessor`, commande `app:leave-balance:open-year` |
 | BR-90 | Le calendrier partagé montre les absences APPROVED, selon le périmètre de l'utilisateur. | 🟡 |
 | BR-91 | Le calendrier n'affiche que le nom, le type et les dates. | 🟡 |
 | BR-92 | L'export paie est réservé aux RH et contient les absences APPROVED du mois. | 🟡 |
@@ -191,6 +192,7 @@ Le cahier des charges ne tranche pas ces points ; l'équipe a fait ces choix.
 | AS-09 | Le valideur est déterminé au moment de la décision, d'après le manager actuel de l'auteur. | Un changement de manager s'applique aux demandes déjà en attente. |
 | AS-10 | « Aujourd'hui » s'évalue dans le fuseau Europe/Paris. | BR-13 ne dépend pas du fuseau du serveur. |
 | AS-11 | L'administrateur ne peut ni désactiver son propre compte ni retirer son propre `ROLE_ADMIN` (403). | Il reste toujours un administrateur actif. |
+| AS-12 | Les droits annuels (25 jours de congés payés, 10 RTT) sont attribués en une fois, en début d'année ou à la création du compte. | Pas d'acquisition mensuelle, de prorata ni de report : les jours restent des entiers (AS-02). |
 
 ## 11. Priorités
 

@@ -18,6 +18,7 @@ Réalisé avec Symfony 8.1, API Platform 5 et MySQL 8.4.
 - [Lancer l'application](#lancer-lapplication)
 - [Authentification](#authentification)
 - [Gestion des comptes](#gestion-des-comptes)
+- [Soldes de congés](#soldes-de-congés)
 - [Tests](#tests)
 - [Documentation](#documentation)
 - [Workflow Git](#workflow-git)
@@ -138,6 +139,10 @@ php bin/console doctrine:fixtures:load --no-interaction
 | Salarié désactivé | `e5@example.com` (ne peut pas se connecter) | `password` |
 
 Ces comptes sont **uniquement des données de démonstration** et ne doivent jamais être utilisés en production.
+
+Les fixtures créent aussi les soldes de congés **2026** de chaque compte (sauf l'administrateur). E3 n'a
+plus que 2 jours de congés payés : il sert à montrer le refus pour solde insuffisant. Pour les demandes
+de 2027, ouvrir l'année avec `php bin/console app:leave-balance:open-year 2027`.
 
 ## Lancer l'application
 
@@ -296,7 +301,8 @@ Content-Type: application/ld+json
 }
 ```
 
-Réponse `201 Created` : le compte créé, sans aucun champ de mot de passe.
+Réponse `201 Created` : le compte créé, sans aucun champ de mot de passe. Le compte reçoit aussi ses
+soldes de congés de l'année en cours (voir [Soldes de congés](#soldes-de-congés)).
 
 ### Désactiver un compte
 
@@ -320,6 +326,53 @@ Seuls les champs envoyés sont modifiés. Le compte ne peut plus se connecter (v
   la gestion des comptes ne peut pas se retrouver bloquée.
 - `Content-Type` : `application/ld+json` pour `POST`, `application/merge-patch+json` pour `PATCH`
   (sinon `415`).
+
+## Soldes de congés
+
+Chaque salarié a un solde par année pour les types d'absence décomptés (congés payés et RTT) :
+25 jours de congés payés et 10 RTT. Le solde restant vaut `acquired - taken`.
+
+| Méthode | Route | Qui | Action |
+|---|---|---|---|
+| `GET` | `/api/leave_balances` | salarié, manager, RH | Ses propres soldes ; les RH voient tous les soldes. `?year=2026` filtre une année |
+| `GET` | `/api/leave_balances/{id}` | son titulaire ou un RH | Consulter un solde (`403` sinon) |
+| `PATCH` | `/api/leave_balances/{id}` | RH | Corriger les jours acquis (`acquired`) |
+
+L'administrateur n'a pas accès aux soldes (`403`). Il n'y a ni création ni suppression manuelle (`405`) :
+les soldes sont créés automatiquement.
+
+```json
+{
+  "@id": "/api/leave_balances/28",
+  "user": "/api/users/39",
+  "absenceType": "/api/absence_types/17",
+  "year": 2026,
+  "acquired": 10,
+  "taken": 1,
+  "remaining": 9
+}
+```
+
+### Fonctionnement
+
+- **Attribution** : les soldes de l'année sont créés automatiquement à la création d'un compte, puis pour
+  tous les comptes actifs au changement d'année (voir ci-dessous). Pas d'acquisition mensuelle ni de prorata.
+- **Validation** : valider une demande décomptée retire ses jours du solde de l'année de sa date de début.
+  Si le solde est insuffisant, la validation est refusée (`422`) et la demande reste en attente.
+- **Annulation** : annuler une demande validée rend ses jours au solde.
+- **Correction** : un RH peut corriger `acquired`, sans descendre sous les jours pris (`422`). Les jours pris
+  ne changent qu'avec les validations et les annulations : `taken` n'est pas modifiable par l'API.
+
+### Ouvrir une nouvelle année
+
+À lancer une fois par an, au changement d'année :
+
+```bash
+php bin/console app:leave-balance:open-year 2027
+```
+
+La commande crée les soldes manquants de tous les comptes actifs (sauf l'administrateur). Elle peut être
+relancée sans risque : un solde existant n'est jamais modifié.
 
 ## Tests
 

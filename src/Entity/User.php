@@ -18,8 +18,9 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use ApiPlatform\Metadata\ApiProperty;
 use App\State\UserPasswordHasherProcessor;
 use App\Validator\ValidManager;
-
+use App\State\UserCreateProcessor;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+
 /**
  * Application account: employee, manager, HR officer or administrator.
  *
@@ -76,13 +77,15 @@ use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
         new Post(
             security: "is_granted('ROLE_ADMIN')",
             validationContext: ['groups' => ['Default', 'user:create']],
-            processor: UserPasswordHasherProcessor::class,
+            processor: UserCreateProcessor::class,
             openapi: new OpenApiOperation(
                 summary: 'Creates a user account (administrator)',
                 description: 'Administrator only (403). `plainPassword` is required (8 characters minimum); it is hashed '
-                .'by the server and never returned. The email must be unique.'
-                ."\n\n`manager`: IRI of an active account with ROLE_MANAGER (see GET /api/users), or null. "
-                .'An administrator has no manager, nobody is their own manager and the chain cannot loop (422).',
+                    . 'by the server and never returned. The email must be unique.'
+                    . "\n\n`manager`: IRI of an active account with ROLE_MANAGER (see GET /api/users), or null. "
+                    . 'An administrator has no manager, nobody is their own manager and the chain cannot loop (422).'
+                    . "\n\nThe new account gets its leave balances for the current year: 25 days of paid leave and 10 RTT "
+                    . '(none for an administrator).',
             ),
         ),
         new Patch(
@@ -93,9 +96,9 @@ use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
             openapi: new OpenApiOperation(
                 summary: 'Updates a user account (administrator)',
                 description: 'Administrator only (403). Send only the fields to change; `plainPassword` sets a new password. '
-                .'An account is never deleted: set `isActive` to false and the user can no longer log in. '
-                .'An administrator cannot deactivate their own account or remove their own ROLE_ADMIN (403). '
-                .'Same rules as creation for the email and the manager (422).',
+                    . 'An account is never deleted: set `isActive` to false and the user can no longer log in. '
+                    . 'An administrator cannot deactivate their own account or remove their own ROLE_ADMIN (403). '
+                    . 'Same rules as creation for the email and the manager (422).',
             ),
         ),
     ],

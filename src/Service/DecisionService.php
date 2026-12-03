@@ -15,6 +15,7 @@ use Psr\Clock\ClockInterface;
 /**
  * A manager or HR approves or rejects an absence request (BR-35 to BR-38).
  * Whether this user may decide on this request is checked by AbsenceVoter::DECIDE, not here.
+ * Approving a request deducts its days from the employee's leave balance (BR-41, BR-82, BR-83).
  */
 class DecisionService
 {
@@ -22,6 +23,7 @@ class DecisionService
         private readonly AbsenceStatusTransition $statusTransition,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
+        private readonly LeaveBalanceService $leaveBalanceService,
     ) {
     }
 
@@ -29,8 +31,12 @@ class DecisionService
      * Records the decision, adds it to the request's history and updates the request's status.
      * The caller flushes.
      *
+     * The balance is checked before anything changes: when it is too low, the request stays PENDING
+     * and no decision is recorded.
+     *
      * @throws AbsenceAlreadyProcessedException when the request is no longer PENDING (BR-35)
-     * @throws BusinessRuleException            when a rejection has no comment (BR-37)
+     * @throws BusinessRuleException            when a rejection has no comment (BR-37),
+     *                                          or when an approval exceeds the leave balance (BR-41, BR-82)
      */
     public function decide(Absence $absence, User $decidedBy, DecisionOutcome $outcome, ?string $comment = null): Decision
     {
@@ -41,6 +47,10 @@ class DecisionService
         $comment = null === $comment || '' === trim($comment) ? null : trim($comment);
         if (DecisionOutcome::Rejected === $outcome && null === $comment) {
             throw new BusinessRuleException('A comment is required to reject a request.');
+        }
+
+        if (DecisionOutcome::Approved === $outcome) {
+            $this->leaveBalanceService->deduct($absence);
         }
 
         $this->statusTransition->apply($absence, AbsenceStatus::from($outcome->value));
