@@ -22,7 +22,7 @@
 | Élément | Convention |
 |---|---|
 | Types de cas | **Nominal** : cas normal · **Limite** : valeur à la frontière d'une règle · **Erreur** : la règle doit refuser |
-| Statut | `À faire` · `OK` · `KO` |
+| Statut | `À faire` · `OK` · `KO` · `Non réalisé` (fonctionnalité non développée, voir partie 7) |
 | Tests unitaires | PHPUnit, structure Arrange / Act / Assert, aucune base de données : les dépendances sont remplacées par des doublures |
 | Date du jour | Horloge injectée (`ClockInterface`) ; dans les tests, `MockClock` fixée au mardi 01/12/2026 (Europe/Paris) |
 | Calendrier de référence | lun. 07/12, ven. 11/12, sam. 12/12, dim. 13/12, lun. 14/12, ven. 18/12, mer. 30/12/2026, ven. 01/01/2027 |
@@ -42,13 +42,13 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-WD-01 | BR-16 | Nominal | Semaine complète | lun. 07/12/2026 → ven. 11/12/2026 | 5 | À faire |  |
-| UT-WD-02 | BR-16 | Limite | Un seul jour ouvré | lun. 07/12 → lun. 07/12 | 1 | À faire |  |
-| UT-WD-03 | BR-17 | Limite | Week-end uniquement | sam. 12/12 → dim. 13/12 | 0 | À faire |  |
-| UT-WD-04 | BR-16 | Nominal | Période qui enjambe un week-end | ven. 11/12 → lun. 14/12 | 2 | À faire |  |
-| UT-WD-05 | BR-16 | Nominal | Deux semaines | lun. 07/12 → ven. 18/12 | 10 | À faire |  |
-| UT-WD-06 | BR-12 | Erreur | Fin avant début | ven. 11/12 → lun. 07/12 | Exception InvalidArgumentException | À faire |  |
-| UT-WD-07 | AS-01 | Limite | Jour férié compté comme ouvré (documente l'hypothèse) | mer. 30/12/2026 → ven. 01/01/2027 | 3 (le 1er janvier est compté) | À faire |  |
+| UT-WD-01 | BR-16 | Nominal | Semaine complète | lun. 07/12/2026 → ven. 11/12/2026 | 5 | OK |  |
+| UT-WD-02 | BR-16 | Limite | Un seul jour ouvré | lun. 07/12 → lun. 07/12 | 1 | OK |  |
+| UT-WD-03 | BR-17 | Limite | Week-end uniquement | sam. 12/12 → dim. 13/12 | 0 | OK |  |
+| UT-WD-04 | BR-16 | Nominal | Période qui enjambe un week-end | ven. 11/12 → lun. 14/12 | 2 | OK |  |
+| UT-WD-05 | BR-16 | Nominal | Deux semaines | lun. 07/12 → ven. 18/12 | 10 | OK |  |
+| UT-WD-06 | BR-12 | Erreur | Fin avant début | ven. 11/12 → lun. 07/12 | Exception InvalidArgumentException | OK |  |
+| UT-WD-07 | AS-01 | Limite | Jour férié compté comme ouvré (documente l'hypothèse) | mer. 30/12/2026 → ven. 01/01/2027 | 3 (le 1er janvier est compté) | OK |  |
 
 ### 2.2 `AbsenceRequestService` — API-2 / TEST-2
 
@@ -56,20 +56,20 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-AR-01 | BR-01, BR-10, BR-16 | Nominal | Demande valide | 07/12 → 11/12, aucun chevauchement | Demande créée : statut PENDING, auteur = E1, daysCount = 5 | À faire |  |
-| UT-AR-02 | BR-12 | Erreur | Date de fin avant date de début | 11/12 → 07/12 | BusinessRuleException, aucune demande créée | À faire |  |
-| UT-AR-03 | BR-12 | Limite | Début = fin | 07/12 → 07/12 | Acceptée, daysCount = 1 | À faire |  |
-| UT-AR-04 | BR-13, AS-03 | Erreur | Début dans le passé | 30/11 → 02/12 | BusinessRuleException | À faire |  |
-| UT-AR-05 | BR-13 | Limite | Début aujourd'hui | 01/12 → 01/12 | Acceptée | À faire |  |
-| UT-AR-06 | BR-14, BR-73 | Erreur | Type d'absence inactif | Type isActive = false | BusinessRuleException | À faire |  |
-| UT-AR-07 | BR-15 | Erreur | Chevauchement avec une demande existante | Le repository renvoie 1 demande | BusinessRuleException | À faire |  |
-| UT-AR-08 | BR-15 | Nominal | Le contrôle porte sur les bons statuts | Aucun chevauchement | Repository appelé avec E1 et les statuts [PENDING, APPROVED] | À faire |  |
-| UT-AR-09 | BR-17 | Erreur | Week-end uniquement | 12/12 → 13/12 | BusinessRuleException | À faire |  |
-| UT-AR-10 | BR-01, BR-16 | Erreur | Valeurs envoyées par le client ignorées | Statut APPROVED et daysCount = 99 envoyés | Statut PENDING, daysCount = 5 | À faire |  |
-| UT-AR-11 | BR-20, BR-22 | Nominal | Modification d'une demande PENDING par son auteur | Nouvelles dates 07/12 → 08/12 | daysCount recalculé à 2 ; repository appelé en excluant la demande modifiée | À faire |  |
-| UT-AR-12 | BR-20 | Erreur | Modification d'une demande APPROVED | Demande validée | BusinessRuleException, demande inchangée | À faire |  |
-| UT-AR-13 | BR-13, AS-10 | Limite | « Aujourd'hui » évalué à l'heure de Paris | MockClock 01/12/2026 23:30 UTC (= 02/12 00:30 à Paris) ; début 01/12 | BusinessRuleException (le 01/12 est déjà passé à Paris) | À faire |  |
-| UT-AR-14 | AS-04 | Limite | Demande très longue | 07/12/2026 → 26/03/2027 | Acceptée (pas de durée maximale) | À faire |  |
+| UT-AR-01 | BR-01, BR-10, BR-16 | Nominal | Demande valide | 07/12 → 11/12, aucun chevauchement | Demande créée : statut PENDING, auteur = E1, daysCount = 5 | OK |  |
+| UT-AR-02 | BR-12 | Erreur | Date de fin avant date de début | 11/12 → 07/12 | BusinessRuleException, aucune demande créée | OK |  |
+| UT-AR-03 | BR-12 | Limite | Début = fin | 07/12 → 07/12 | Acceptée, daysCount = 1 | OK |  |
+| UT-AR-04 | BR-13, AS-03 | Erreur | Début dans le passé | 30/11 → 02/12 | BusinessRuleException | OK |  |
+| UT-AR-05 | BR-13 | Limite | Début aujourd'hui | 01/12 → 01/12 | Acceptée | OK |  |
+| UT-AR-06 | BR-14, BR-73 | Erreur | Type d'absence inactif | Type isActive = false | BusinessRuleException | OK |  |
+| UT-AR-07 | BR-15 | Erreur | Chevauchement avec une demande existante | Le repository renvoie 1 demande | BusinessRuleException | OK |  |
+| UT-AR-08 | BR-15 | Nominal | Le contrôle porte sur les bons statuts | Aucun chevauchement | Repository appelé avec E1 et les statuts [PENDING, APPROVED] | OK |  |
+| UT-AR-09 | BR-17 | Erreur | Week-end uniquement | 12/12 → 13/12 | BusinessRuleException | OK |  |
+| UT-AR-10 | BR-01, BR-16 | Erreur | Valeurs envoyées par le client ignorées | Statut APPROVED et daysCount = 99 envoyés | Statut PENDING, daysCount = 5 | OK |  |
+| UT-AR-11 | BR-20, BR-22 | Nominal | Modification d'une demande PENDING par son auteur | Nouvelles dates 07/12 → 08/12 | daysCount recalculé à 2 ; repository appelé en excluant la demande modifiée | Non réalisé | Pas de modification de demande (BR-20 à 22) : on annule puis on redépose |
+| UT-AR-12 | BR-20 | Erreur | Modification d'une demande APPROVED | Demande validée | BusinessRuleException, demande inchangée | Non réalisé | Pas de modification de demande (BR-20 à 22) : on annule puis on redépose |
+| UT-AR-13 | BR-13, AS-10 | Limite | « Aujourd'hui » évalué à l'heure de Paris | MockClock 01/12/2026 23:30 UTC (= 02/12 00:30 à Paris) ; début 01/12 | BusinessRuleException (le 01/12 est déjà passé à Paris) | OK |  |
+| UT-AR-14 | AS-04 | Limite | Demande très longue | 07/12/2026 → 26/03/2027 | Acceptée (pas de durée maximale) | OK |  |
 
 ### 2.3 `AbsenceStatusTransition` — API-5 / TEST-3
 
@@ -108,27 +108,27 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-VO-01 | BR-51 | Nominal | VIEW : E1 consulte sa propre demande | E1 → demande de E1 | GRANTED | À faire |  |
-| UT-VO-02 | BR-51 | Erreur | VIEW : un salarié consulte la demande d'un collègue | E2 → demande de E1 | DENIED | À faire |  |
-| UT-VO-03 | BR-52 | Nominal | VIEW : le manager consulte la demande de son équipe | M1 → demande de E1 | GRANTED | À faire |  |
-| UT-VO-04 | BR-52 | Erreur | VIEW : un manager d'une autre équipe | M2 → demande de E1 | DENIED | À faire |  |
-| UT-VO-05 | BR-53 | Nominal | VIEW : RH | HR1 → demande de E1 | GRANTED | À faire |  |
-| UT-VO-06 | BR-54 | Erreur | VIEW : administrateur | ADM → demande de E1 | DENIED | À faire |  |
-| UT-VO-07 | BR-100 | Erreur | VIEW : utilisateur anonyme | Aucun utilisateur dans le token | DENIED | À faire |  |
-| UT-VO-08 | BR-04 | Nominal | CANCEL : l'auteur annule sa demande en attente | E1 → sa demande PENDING | GRANTED | À faire |  |
-| UT-VO-09 | BR-04, BR-05 | Erreur | CANCEL : l'auteur annule sa demande validée | E1 → sa demande APPROVED | DENIED | À faire |  |
-| UT-VO-10 | BR-05 | Nominal | CANCEL : RH annule une demande validée | HR1 → demande APPROVED de E1 | GRANTED | À faire |  |
-| UT-VO-11 | BR-04 | Erreur | CANCEL : le manager annule la demande de son équipe | M1 → demande PENDING de E1 | DENIED | À faire |  |
-| UT-VO-12 | BR-30 | Nominal | DECIDE : le manager de l'auteur | M1 → demande de E1 | GRANTED | À faire |  |
-| UT-VO-13 | BR-30 | Erreur | DECIDE : un manager d'une autre équipe | M2 → demande de E1 | DENIED | À faire |  |
-| UT-VO-14 | BR-31 | Erreur | DECIDE : un manager sur sa propre demande | M1 → demande de M1 | DENIED | À faire |  |
-| UT-VO-15 | BR-33 | Nominal | DECIDE : le manager d'un manager | M2 → demande de M1 | GRANTED | À faire |  |
-| UT-VO-16 | BR-30 | Nominal | DECIDE : RH | HR1 → demande de E1 | GRANTED | À faire |  |
-| UT-VO-17 | BR-31, BR-34 | Limite | DECIDE : RH sur sa propre demande, puis un autre RH | HR1 → demande de HR1, puis HR2 → demande de HR1 | DENIED, puis GRANTED | À faire |  |
-| UT-VO-18 | BR-32 | Limite | DECIDE : salarié sans manager | HR1 → demande d'un salarié sans manager | GRANTED | À faire |  |
-| UT-VO-19 | BR-30 | Erreur | DECIDE : un salarié | E2 → demande de E1 | DENIED | À faire |  |
-| UT-VO-20 | — | Limite | Attribut non géré | E1 → attribut ABSENCE_FOO | ABSTAIN (le voter ne se prononce pas) | À faire |  |
-| UT-VO-21 | BR-30, AS-09 | Limite | DECIDE : changement de manager | Le manager de E1 passe de M1 à M2, puis M1 et M2 → demande PENDING de E1 | M1 : DENIED, M2 : GRANTED | À faire |  |
+| UT-VO-01 | BR-51 | Nominal | VIEW : E1 consulte sa propre demande | E1 → demande de E1 | GRANTED | OK |  |
+| UT-VO-02 | BR-51 | Erreur | VIEW : un salarié consulte la demande d'un collègue | E2 → demande de E1 | DENIED | OK |  |
+| UT-VO-03 | BR-52 | Nominal | VIEW : le manager consulte la demande de son équipe | M1 → demande de E1 | GRANTED | OK |  |
+| UT-VO-04 | BR-52 | Erreur | VIEW : un manager d'une autre équipe | M2 → demande de E1 | DENIED | OK |  |
+| UT-VO-05 | BR-53 | Nominal | VIEW : RH | HR1 → demande de E1 | GRANTED | OK |  |
+| UT-VO-06 | BR-54 | Erreur | VIEW : administrateur | ADM → demande de E1 | DENIED | OK |  |
+| UT-VO-07 | BR-100 | Erreur | VIEW : utilisateur anonyme | Aucun utilisateur dans le token | DENIED | OK |  |
+| UT-VO-08 | BR-04 | Nominal | CANCEL : l'auteur annule sa demande en attente | E1 → sa demande PENDING | GRANTED | OK |  |
+| UT-VO-09 | BR-04, BR-05 | Erreur | CANCEL : l'auteur annule sa demande validée | E1 → sa demande APPROVED | DENIED | OK |  |
+| UT-VO-10 | BR-05 | Nominal | CANCEL : RH annule une demande validée | HR1 → demande APPROVED de E1 | GRANTED | OK |  |
+| UT-VO-11 | BR-04 | Erreur | CANCEL : le manager annule la demande de son équipe | M1 → demande PENDING de E1 | DENIED | OK |  |
+| UT-VO-12 | BR-30 | Nominal | DECIDE : le manager de l'auteur | M1 → demande de E1 | GRANTED | OK |  |
+| UT-VO-13 | BR-30 | Erreur | DECIDE : un manager d'une autre équipe | M2 → demande de E1 | DENIED | OK |  |
+| UT-VO-14 | BR-31 | Erreur | DECIDE : un manager sur sa propre demande | M1 → demande de M1 | DENIED | OK |  |
+| UT-VO-15 | BR-33 | Nominal | DECIDE : le manager d'un manager | M2 → demande de M1 | GRANTED | OK |  |
+| UT-VO-16 | BR-30 | Nominal | DECIDE : RH | HR1 → demande de E1 | GRANTED | OK |  |
+| UT-VO-17 | BR-31, BR-34 | Limite | DECIDE : RH sur sa propre demande, puis un autre RH | HR1 → demande de HR1, puis HR2 → demande de HR1 | DENIED, puis GRANTED | OK |  |
+| UT-VO-18 | BR-32 | Limite | DECIDE : salarié sans manager | HR1 → demande d'un salarié sans manager | GRANTED | OK |  |
+| UT-VO-19 | BR-30 | Erreur | DECIDE : un salarié | E2 → demande de E1 | DENIED | OK |  |
+| UT-VO-20 | — | Limite | Attribut non géré | E1 → attribut ABSENCE_FOO | ABSTAIN (le voter ne se prononce pas) | OK |  |
+| UT-VO-21 | BR-30, AS-09 | Limite | DECIDE : changement de manager | Le manager de E1 passe de M1 à M2, puis M1 et M2 → demande PENDING de E1 | M1 : DENIED, M2 : GRANTED | OK |  |
 
 ### 2.6 `UserChecker et entités` — SEC-1 / DATA-1 / DATA-2
 
@@ -142,7 +142,7 @@
 | UT-US-04 | BR-65 | Nominal | Connexion d'un compte actif | isActive = true | checkPostAuth() ne lève aucune exception | OK |  |
 | UT-US-05 | BR-65 | Limite | Pas de blocage avant la vérification du mot de passe | isActive = false | checkPreAuth() ne lève aucune exception (pas d'énumération de comptes) | OK |  |
 | UT-US-06 | — | Limite | Utilisateur qui n'est pas un App\Entity\User | InMemoryUser | checkPostAuth() ne lève aucune exception | OK |  |
-| UT-AB-01 | BR-01 | Nominal | Nouvelle Absence | new Absence() | Statut PENDING, createdAt renseigné | À faire |  |
+| UT-AB-01 | BR-01 | Nominal | Nouvelle Absence | new Absence() | Statut PENDING, createdAt renseigné | OK |  |
 
 ### 2.7 `UserPasswordHasherProcessor` — SEC-5
 
@@ -205,6 +205,33 @@
 | UT-ME-01 | — | Nominal | Utilisateur connecté | Security::getUser() renvoie un User | provide() renvoie ce même utilisateur (assertSame) | OK |  |
 | UT-ME-02 | BR-50 | Erreur | Aucun utilisateur connecté | Security::getUser() renvoie null | provide() lève AccessDeniedException | OK |  |
 
+### 2.12 `AbsenceCancelProcessor` — API-7
+
+**Doublures :** Mock EntityManagerInterface ; MockClock ; AbsenceStatusTransition réel
+
+| N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
+|---|---|---|---|---|---|---|---|
+| UT-CA-01 | BR-04 | Nominal | Annulation d'une demande en attente | A1 en PENDING | A1 passe CANCELLED, updatedAt = maintenant ; flush() appelé 1 fois | OK |  |
+| UT-CA-02 | BR-06 | Erreur | Annulation d'une demande refusée | A1 en REJECTED | InvalidStatusTransitionException ; flush() jamais appelé | OK |  |
+
+### 2.13 `AbsenceType` — API-1
+
+**Doublures :** aucune ; Validator construit sans base (`validateProperty()`, la contrainte UniqueEntity n'est pas exécutée)
+
+| N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
+|---|---|---|---|---|---|---|---|
+| UT-AT-01 | BR-71 | Nominal | Code valide | `PAID_LEAVE_2` | Aucune violation | OK |  |
+| UT-AT-02 | BR-71 | Erreur | Code invalide | `paid leave`, `rtt`, `2_DAYS`, vide, 21 caractères | Au moins une violation dans les 5 cas | OK |  |
+| UT-AT-03 | BR-71 | Erreur | Libellé fait seulement d'espaces | `"   "` | 1 violation | OK |  |
+
+### 2.14 `AuthenticationFailureListener` — SEC-2
+
+**Doublures :** aucune ; événements du bundle JWT construits à la main
+
+| N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
+|---|---|---|---|---|---|---|---|
+| UT-AF-01 | BR-100 | Erreur | Un 401 du bundle JWT est mis au format des autres erreurs | Mauvais mot de passe, token absent, invalide, expiré | 401, `application/problem+json`, `WWW-Authenticate: Bearer`, `detail` = message d'origine, dans les 4 cas | OK |  |
+
 ---
 
 ## 3. Tests fonctionnels (collection Bruno)
@@ -215,35 +242,35 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 
 | N° | Règle | Type | Compte | Requête | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|---|
-| FT-01 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/absences` | — | 401 | À faire |  |
-| FT-02 | BR-100 | Erreur | Token expiré ou modifié | `GET /api/absences` | — | 401 | À faire |  |
+| FT-01 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/absences` | — | 401 | OK | Collection Bruno |
+| FT-02 | BR-100 | Erreur | Token expiré ou modifié | `GET /api/absences` | — | 401 | OK | Collection Bruno |
 | FT-03 | BR-65 | Erreur | — | `POST /api/login` | Compte désactivé des fixtures | 401, connexion refusée | OK | Vérifié avec curl (E5) |
-| FT-04 | BR-11 | Erreur | E1 | `POST /api/absences` | Sans endDate | 422, violation sur endDate | À faire |  |
-| FT-05 | BR-11 | Limite | E1 | `POST /api/absences` | Commentaire de 256 caractères | 422, violation sur comment | À faire |  |
-| FT-06 | BR-15 | Erreur | E1 | `POST /api/absences` | Période qui chevauche une demande APPROVED de E1 | 422 | À faire |  |
-| FT-07 | BR-15 | Limite | E1 | `POST /api/absences` | Période qui chevauche une demande REJECTED de E1 | 201 | À faire |  |
-| FT-08 | BR-19, BR-69, BR-101 | Erreur | ADM | `POST /api/absences` | Demande valide | 403 | À faire |  |
-| FT-09 | BR-21 | Erreur | E1 | `PATCH /api/absences/{id}` | Corps : "status": "APPROVED" | 200, statut toujours PENDING | À faire |  |
-| FT-10 | BR-23 | Erreur | E1 | `DELETE /api/absences/{id}` | Sa propre demande | 405 | À faire |  |
-| FT-11 | BR-39 | Erreur | HR1 | `DELETE /api/decisions/{id}` | Décision existante | 405 | À faire |  |
-| FT-12 | BR-40 | Nominal | E1 | `GET /api/absences/{id}/decisions` | Demande traitée | 200, décisions triées par decidedAt croissant | À faire |  |
-| FT-13 | BR-51, BR-102 | Erreur | E2 | `GET /api/absences/{id}` | Demande de E1 | 403 ou 404 (choix ORG-3) | À faire |  |
-| FT-14 | BR-51 | Nominal | E1 | `GET /api/absences` | Fixtures | Uniquement les demandes de E1 | À faire |  |
-| FT-15 | BR-52 | Nominal | M1 | `GET /api/absences` | Fixtures | Uniquement les demandes de M1, E1 et E2 | À faire |  |
-| FT-16 | BR-53 | Nominal | HR1 | `GET /api/absences` | Fixtures | Toutes les demandes | À faire |  |
-| FT-17 | BR-54, BR-69 | Erreur | ADM | `GET /api/absences` | Fixtures | 403 | À faire |  |
+| FT-04 | BR-11 | Erreur | E1 | `POST /api/absences` | Sans endDate | 422, violation sur endDate | OK | Collection Bruno |
+| FT-05 | BR-11 | Limite | E1 | `POST /api/absences` | Commentaire de 256 caractères | 422, violation sur comment | OK | Collection Bruno |
+| FT-06 | BR-15 | Erreur | E1 | `POST /api/absences` | Période qui chevauche une demande APPROVED de E1 | 422 | OK | Collection Bruno |
+| FT-07 | BR-15 | Limite | E1 | `POST /api/absences` | Période qui chevauche une demande REJECTED de E1 | 201 | OK | Collection Bruno |
+| FT-08 | BR-19, BR-69, BR-101 | Erreur | ADM | `POST /api/absences` | Demande valide | 403 | OK | Collection Bruno |
+| FT-09 | BR-21 | Erreur | E1 | `PATCH /api/absences/{id}` | Corps : "status": "APPROVED" | 200, statut toujours PENDING | Non réalisé | Pas de PATCH sur une demande (405) : voir BR-20 à 22 |
+| FT-10 | BR-23 | Erreur | E1 | `DELETE /api/absences/{id}` | Sa propre demande | 405 | OK | Collection Bruno |
+| FT-11 | BR-39 | Erreur | HR1 | `DELETE /api/decisions/{id}` | Décision existante | 405 | OK | Collection Bruno |
+| FT-12 | BR-40 | Nominal | E1 | `GET /api/absences/{id}/decisions` | Demande traitée | 200, décisions triées par decidedAt croissant | OK | Collection Bruno |
+| FT-13 | BR-51, BR-102 | Erreur | E2 | `GET /api/absences/{id}` | Demande de E1 | 403 (choix de l'équipe, BR-102) | OK | Collection Bruno |
+| FT-14 | BR-51 | Nominal | E1 | `GET /api/absences` | Fixtures | Uniquement les demandes de E1 | OK | Collection Bruno |
+| FT-15 | BR-52 | Nominal | M1 | `GET /api/absences` | Fixtures | Uniquement les demandes de M1, E1 et E2 | OK | Collection Bruno |
+| FT-16 | BR-53 | Nominal | HR1 | `GET /api/absences` | Fixtures | Toutes les demandes | OK | Collection Bruno |
+| FT-17 | BR-54, BR-69 | Erreur | ADM | `GET /api/absences` | Fixtures | 403 | OK | Collection Bruno |
 | FT-18 | BR-60, BR-101 | Erreur | E1 | `POST /api/users` | Compte valide | 403 | OK | Vérifié avec curl |
 | FT-19 | BR-61 | Erreur | ADM | `POST /api/users` | Email déjà utilisé | 422, violation sur email | OK | Vérifié avec curl |
 | FT-20 | BR-62, AS-07 | Erreur | ADM | `POST /api/users` | firstName = "   ", mot de passe de 7 caractères | 422, 2 violations | OK | Vérifié avec curl |
 | FT-21 | BR-63 | Nominal | ADM | `GET /api/users/{id}` | Compte existant | 200, aucun champ password ni plainPassword | OK | Vérifié avec curl |
-| FT-22 | BR-70, BR-101 | Erreur | E1 | `POST /api/absence_types` | Type valide | 403 | À faire |  |
-| FT-23 | BR-71 | Erreur | HR1 | `POST /api/absence_types` | code = "paid leave" | 422, violation sur code | À faire |  |
-| FT-24 | BR-72 | Erreur | HR1 | `DELETE /api/absence_types/{id}` | Type existant | 405 | À faire |  |
-| FT-25 | BR-73 | Nominal | E1 | `GET /api/absence_types?isActive=true` | Fixtures (1 type inactif) | Le type inactif n'apparaît pas | À faire |  |
-| FT-26 | BR-103 | Erreur | E1 | `POST /api/absences` | Dates inversées | 422 au format problem+json, avec la liste des violations | À faire |  |
-| FT-27 | BR-104 | Erreur | M1 | `POST /api/absences/{id}/decision` | Demande déjà APPROVED | 409 | À faire |  |
-| FT-28 | AS-08 | Nominal | ADM puis HR1 | `PATCH /api/users/{id}, puis POST /api/absences/{id}/cancel` | Désactiver E3, puis annuler sa demande PENDING | Demande toujours présente ; annulation 200 | À faire |  |
-| FT-29 | BR-105 | Erreur | E1 | `Requête qui provoque une erreur serveur` | APP_ENV=prod | Ni trace, ni SQL, ni chemin de fichier dans la réponse | À faire |  |
+| FT-22 | BR-70, BR-101 | Erreur | E1 | `POST /api/absence_types` | Type valide | 403 | OK | Collection Bruno |
+| FT-23 | BR-71 | Erreur | HR1 | `POST /api/absence_types` | code = "paid leave" | 422, violation sur code | OK | Collection Bruno |
+| FT-24 | BR-72 | Erreur | HR1 | `DELETE /api/absence_types/{id}` | Type existant | 405 | OK | Collection Bruno |
+| FT-25 | BR-73 | Nominal | E1 | `GET /api/absence_types?isActive=true` | Fixtures (1 type inactif) | Le type inactif n'apparaît pas | OK | Collection Bruno |
+| FT-26 | BR-103 | Erreur | E1 | `POST /api/absences` | Dates inversées | 422 au format problem+json, avec la liste des violations | OK | Collection Bruno |
+| FT-27 | BR-104 | Erreur | M1 | `POST /api/absences/{id}/decision` | Demande déjà APPROVED | 409 | OK | Collection Bruno |
+| FT-28 | AS-08 | Nominal | ADM puis HR1 | `PATCH /api/users/{id}, puis POST /api/absences/{id}/cancel` | Désactiver E3, puis annuler sa demande PENDING | Demande toujours présente ; annulation 200 | OK | Vérifié en HTTP : E3 désactivé (200), sa demande reste PENDING, annulée par HR1 (200), E3 ne se connecte plus (401) |
+| FT-29 | BR-105 | Erreur | E1 | `Requête qui provoque une erreur serveur` | APP_ENV=prod | Ni trace, ni SQL, ni chemin de fichier dans la réponse | OK | Vérifié manuellement : APP_ENV=prod, base coupée → 500 « Internal Server Error », sans trace, SQL ni chemin |
 | FT-34 | BR-63 | Nominal | E1 | `GET /api/me` | Fixtures | 200 : id, email, roles, firstName, lastName, managerName ; ni password ni plainPassword | OK | Vérifié avec curl |
 | FT-35 | BR-50, BR-100 | Erreur | Aucun token | `GET /api/me` | — | 401 « JWT Token not found » | OK | Vérifié avec curl |
 | FT-36 | BR-63 | Nominal | ADM, puis le nouveau compte | `POST /api/users`, puis `POST /api/login` | Compte valide avec plainPassword | 201 sans password ni plainPassword ; le nouveau compte se connecte | OK | Vérifié avec curl |
@@ -268,10 +295,10 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 
 | N° | Règle | Vérification | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|
-| RV-01 | BR-08 | Rechercher « setStatus( » dans src/ | Appelé uniquement dans AbsenceStatusTransition (et défini dans l'entité) | À faire |  |
-| RV-02 | BR-18, AS-02 | Mapping Doctrine de startDate et endDate | Type date_immutable (sans heure) | À faire |  |
-| RV-03 | BR-55 | Options security des opérations API Platform ; extension Doctrine sur les collections | Aucune opération exposée sans contrôle d'accès | À faire |  |
-| RV-04 | AS-08 | Listeners et subscribers liés à User | Aucun traitement ne modifie les absences quand un compte est désactivé | À faire |  |
+| RV-01 | BR-08 | Rechercher « setStatus( » dans src/ | Appelé uniquement dans AbsenceStatusTransition (et défini dans l'entité) | OK | Seul appel : AbsenceStatusTransition::apply() |
+| RV-02 | BR-18, AS-02 | Mapping Doctrine de startDate et endDate | Type date_immutable (sans heure) | OK | Types::DATE_IMMUTABLE sur startDate et endDate |
+| RV-03 | BR-55 | Options security des opérations API Platform ; extension Doctrine sur les collections | Aucune opération exposée sans contrôle d'accès | OK | Expressions security ou voters sur chaque opération ; access_control exige un JWT sur /api ; AbsenceCollectionExtension filtre les listes |
+| RV-04 | AS-08 | Listeners et subscribers liés à User | Aucun traitement ne modifie les absences quand un compte est désactivé | OK | Aucun listener sur User ; la désactivation ne touche pas aux demandes (voir FT-28) |
 
 ---
 
@@ -284,9 +311,9 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-01 | Nouvelle demande créée au statut PENDING | UT-AR-01, UT-AR-10, UT-AB-01 |
 | BR-02 | PENDING → APPROVED par un valideur | UT-ST-01, UT-DE-01 |
 | BR-03 | PENDING → REJECTED par un valideur | UT-ST-02, UT-DE-02 |
-| BR-04 | PENDING → CANCELLED par l'auteur ou les RH | UT-ST-03, UT-VO-08, UT-VO-09, UT-VO-11 |
+| BR-04 | PENDING → CANCELLED par l'auteur ou les RH | UT-ST-03, UT-VO-08, UT-VO-09, UT-VO-11, UT-CA-01 |
 | BR-05 | APPROVED → CANCELLED par les RH uniquement | UT-ST-04, UT-VO-09, UT-VO-10 |
-| BR-06 | REJECTED et CANCELLED sont finaux | UT-ST-07, UT-ST-08 |
+| BR-06 | REJECTED et CANCELLED sont finaux | UT-ST-07, UT-ST-08, UT-CA-02 |
 | BR-07 | Toute autre transition est interdite | UT-ST-05, UT-ST-06, UT-ST-09 |
 | BR-08 | Statut modifié uniquement via le service de transition | RV-01 |
 | BR-10 | L'auteur est toujours l'utilisateur connecté | UT-AR-01 |
@@ -332,7 +359,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-68 | L'administrateur n'a pas de manager et n'en est pas un | UT-MG-08 |
 | BR-69 | Hiérarchie des rôles | FT-08, FT-17 |
 | BR-70 | Seuls les RH gèrent les types d'absence | FT-22 |
-| BR-71 | Code unique en majuscules, libellé obligatoire | FT-23 |
+| BR-71 | Code unique en majuscules, libellé obligatoire | UT-AT-01 à 03, FT-23 |
 | BR-72 | Pas de suppression des types | FT-24 |
 | BR-73 | Type désactivé non sélectionnable | UT-AR-06, FT-25 |
 | BR-74 | deductsFromBalance indique si le solde est décompté | UT-LB-04 |
@@ -346,7 +373,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-90 | Calendrier : absences APPROVED selon le périmètre *(complémentaire)* | FT-31 |
 | BR-91 | Calendrier : nom, type et dates uniquement *(complémentaire)* | FT-31 |
 | BR-92 | Export paie réservé aux RH, absences APPROVED du mois *(complémentaire)* | UT-PE-01 à 04, FT-32, FT-33 |
-| BR-100 | 401 : jeton absent, invalide ou expiré | UT-VO-07, FT-01, FT-02, FT-35 |
+| BR-100 | 401 : jeton absent, invalide ou expiré | UT-VO-07, UT-AF-01, FT-01, FT-02, FT-35 |
 | BR-101 | 403 : rôle insuffisant | FT-08, FT-18, FT-22, FT-30, FT-32 |
 | BR-102 | 403 : ressource hors périmètre (choix de l'équipe) | FT-13 |
 | BR-103 | 422 : données invalides ou règle métier non respectée | FT-26 |
@@ -372,29 +399,32 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 
 > Les colonnes OK / KO sont à mettre à jour à chaque exécution (le classeur Excel les calcule automatiquement).
 
-| Catégorie | Issue | Cas | À faire | OK | KO |
-|---|---|---|---|---|---|
-| `WorkingDaysCalculator` | API-3 / TEST-2 | 7 | 7 | 0 | 0 |
-| `AbsenceRequestService` | API-2 / TEST-2 | 14 | 14 | 0 | 0 |
-| `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 0 | 9 | 0 |
-| `DecisionService` | API-6 / TEST-3 | 8 | 1 | 7 | 0 |
-| `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 21 | 0 | 0 |
-| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 1 | 6 | 0 |
-| `UserPasswordHasherProcessor` | SEC-5 | 4 | 0 | 4 | 0 |
-| `ValidManagerValidator` | SEC-5 | 8 | 0 | 8 | 0 |
-| `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 |
-| `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 |
-| `MeProvider` | API-0 | 2 | 0 | 2 | 0 |
-| Tests fonctionnels (Bruno) | — | 41 | 28 | 13 | 0 |
-| Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **137** | **88** | **49** | **0** |
+| Catégorie | Issue | Cas | À faire | OK | KO | Non réalisé |
+|---|---|---|---|---|---|---|
+| `WorkingDaysCalculator` | API-3 / TEST-2 | 7 | 0 | 7 | 0 | 0 |
+| `AbsenceRequestService` | API-2 / TEST-2 | 14 | 0 | 12 | 0 | 2 |
+| `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 0 | 9 | 0 | 0 |
+| `DecisionService` | API-6 / TEST-3 | 8 | 1 | 7 | 0 | 0 |
+| `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 0 | 21 | 0 | 0 |
+| `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 0 | 7 | 0 | 0 |
+| `UserPasswordHasherProcessor` | SEC-5 | 4 | 0 | 4 | 0 | 0 |
+| `ValidManagerValidator` | SEC-5 | 8 | 0 | 8 | 0 | 0 |
+| `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 | 0 |
+| `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 | 0 |
+| `MeProvider` | API-0 | 2 | 0 | 2 | 0 | 0 |
+| `AbsenceCancelProcessor` | API-7 | 2 | 0 | 2 | 0 | 0 |
+| `AbsenceType` | API-1 | 3 | 0 | 3 | 0 | 0 |
+| `AuthenticationFailureListener` | SEC-2 | 1 | 0 | 1 | 0 | 0 |
+| Tests fonctionnels (Bruno) | — | 41 | 4 | 36 | 0 | 1 |
+| Revue de code | — | 4 | 0 | 4 | 0 | 0 |
+| **Total** |  | **143** | **17** | **123** | **0** | **3** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
-| Nominal | 47 |
+| Nominal | 49 |
 | Limite | 24 |
-| Erreur | 62 |
-| Socle | 116 |
+| Erreur | 66 |
+| Socle | 122 |
 | Complémentaire | 17 |
 
 ---
@@ -429,6 +459,11 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | FT-36 à 39 | Ajouté | 02/12/2026 | Création, désactivation, suppression refusée et manager invalide vérifiés de bout en bout (SEC-5) |
 | AS-11, FT-40 / 41 | Ajouté | 02/12/2026 | Décision d'équipe : l'administrateur ne peut ni se désactiver ni retirer son propre ROLE_ADMIN, pour ne pas bloquer la gestion des comptes |
 | UT-ST-09 | Modifié | 03/12/2026 | Élargi à APPROVED, REJECTED et CANCELLED → même statut, pour couvrir les 12 transitions interdites (TEST-3) |
+| UT-CA-01 / 02 | Ajouté | 03/12/2026 | Annulation d'une demande (API-7) : processor testé avec le vrai service de transition |
+| UT-AT-01 à 03 | Ajouté | 03/12/2026 | Gestion des types par les RH (API-1) : format du code (BR-71) et libellé fait d'espaces |
+| UT-AF-01 | Ajouté | 03/12/2026 | Format problem+json des 401 (SEC-2) |
+| UT-AR-11 / 12, FT-09 | Abandonné | 03/12/2026 | Modification d'une demande non développée (BR-20 à 22) : on annule puis on redépose |
+| FT-13 | Modifié | 03/12/2026 | Choix de l'équipe : 403 pour une ressource hors périmètre (BR-102) |
 
 ### Conclusion
 
@@ -445,3 +480,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | 02/12/2026 | API-0 | Ajout d'UT-ME-01 / 02 (MeProvider) et de FT-34 / 35 (GET /api/me) ; synthèse mise à jour (UT-US-05 / 06 en OK) |
 | 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 41 et de l'hypothèse AS-11 |
 | 03/12/2026 | TEST-3 | UT-ST-01 à 09 et UT-DE-01 à 07 en OK ; UT-ST-09 élargi aux 4 statuts ; UT-DE-08 en attente des soldes (API-9) |
+| 03/12/2026 | API-1 à 8, SEC-2 à 4, DOC-2 | UT-WD, UT-AR, UT-VO et UT-AB-01 en OK ; ajout d'UT-CA, UT-AT et UT-AF ; 21 FT en OK par la collection Bruno, FT-28 et FT-29 vérifiés à la main ; RV-01 à 04 en OK ; UT-AR-11 / 12 et FT-09 non réalisés ; statut « Non réalisé » ajouté |
