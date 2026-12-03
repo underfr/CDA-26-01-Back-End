@@ -35,6 +35,22 @@ final class HomeControllerTest extends WebTestCase
         self::assertSelectorExists('dialog form[data-decision-form] textarea[name="comment"]');
     }
 
+    public function testAdminUsersPageIsDisplayed(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/admin/users');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-admin] [data-state="loading"]');
+        self::assertSelectorExists('form[data-user-form] input[name="email"][type="email"]');
+        self::assertSelectorExists('form[data-user-form] input[name="plainPassword"][type="password"][minlength="8"]');
+        self::assertSelectorExists('form[data-user-form] select[name="role"]');
+        self::assertSelectorExists('form[data-user-form] select[name="manager"]');
+        self::assertSelectorExists('table [data-user-list]');
+        // The header link is shown to the administrator only, once the profile is loaded
+        self::assertSelectorExists('header [data-role="ROLE_ADMIN"][hidden] a[href="/admin/users"]');
+    }
+
     public function testLoginPageIsDisplayed(): void
     {
         $client = static::createClient();

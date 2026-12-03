@@ -29,4 +29,10 @@ final class HomeController extends AbstractController
     {
         return $this->render('team/index.html.twig');
     }
+
+    #[Route('/admin/users', name: 'app_admin_users', methods: ['GET'])]
+    public function adminUsers(): Response
+    {
+        return $this->render('admin/users.html.twig');
+    }
 }

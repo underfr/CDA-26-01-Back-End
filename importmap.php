@@ -28,4 +28,8 @@ return [
         'path' => './assets/team.js',
         'entrypoint' => true,
     ],
+    'admin' => [
+        'path' => './assets/admin.js',
+        'entrypoint' => true,
+    ],
 ];

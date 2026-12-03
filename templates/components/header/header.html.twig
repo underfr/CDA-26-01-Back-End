@@ -13,8 +13,9 @@ le profil (GET /api/me) : sur la page de connexion, seul le logo s'affiche.
 
         <nav class="navbar-center" aria-label="Navigation principale" data-user-only hidden>
             <ul class="menu menu-horizontal gap-1">
-                <li><a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'menu-active' }}">Mes demandes</a></li>
+                <li data-hide-role="ROLE_ADMIN"><a href="{{ path('app_home') }}" class="{{ route == 'app_home' ? 'menu-active' }}">Mes demandes</a></li>
                 <li data-role="ROLE_MANAGER ROLE_HR" hidden><a href="{{ path('app_team') }}" class="{{ route == 'app_team' ? 'menu-active' }}">À valider</a></li>
+                <li data-role="ROLE_ADMIN" hidden><a href="{{ path('app_admin_users') }}" class="{{ route == 'app_admin_users' ? 'menu-active' }}">Comptes</a></li>
             </ul>
         </nav>
 

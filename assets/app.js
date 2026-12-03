@@ -5,14 +5,7 @@
  */
 import './styles/app.css';
 import { currentUser, logout } from './auth.js';
-
-// Du rôle le plus fort au plus faible : on affiche le premier trouvé
-const ROLE_LABELS = {
-    ROLE_ADMIN: 'Admin',
-    ROLE_HR: 'RH',
-    ROLE_MANAGER: 'Manager',
-    ROLE_USER: 'Salarié',
-};
+import { roleLabel } from './ui.js';
 
 document.querySelector('[data-logout]')?.addEventListener('click', logout);
 
@@ -23,14 +16,17 @@ currentUser()
             return;
         }
 
-        const role = Object.keys(ROLE_LABELS).find((r) => user.roles.includes(r));
         name.textContent = `${user.firstName} ${user.lastName}`;
-        document.querySelector('[data-user-role]').textContent = ROLE_LABELS[role];
+        document.querySelector('[data-user-role]').textContent = roleLabel(user.roles);
         document.querySelectorAll('[data-user-only]').forEach((el) => {
             el.hidden = false;
         });
         document.querySelectorAll('[data-role]').forEach((el) => {
             el.hidden = !el.dataset.role.split(' ').some((r) => user.roles.includes(r));
+        });
+        // Et l'inverse : caché pour ce rôle (« Mes demandes » pour l'administrateur)
+        document.querySelectorAll('[data-hide-role]').forEach((el) => {
+            el.hidden = user.roles.includes(el.dataset.hideRole);
         });
     })
     .catch(() => {
