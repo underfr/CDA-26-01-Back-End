@@ -1,0 +1,25 @@
+meta {
+  name: E1 cancels her rejected request
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{rejectedId}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: FT-11 Delete a decision
+  type: http
+  seq: 22
+}
+
+delete {
+  url: {{baseUrl}}{{decisionIri}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_hr1}}
+}
+
+assert {
+  res.status: eq 405
+}
+
+docs {
+  Decisions are immutable (BR-39).
+}

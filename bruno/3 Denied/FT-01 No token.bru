@@ -1,0 +1,22 @@
+meta {
+  name: FT-01 No token
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/absences
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.detail: eq JWT Token not found
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

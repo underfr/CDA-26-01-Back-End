@@ -1,0 +1,35 @@
+meta {
+  name: E2 decides on E1's request
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{pendingId}}/decision
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_e2}}
+}
+
+body:json {
+  {
+    "outcome": "APPROVED"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

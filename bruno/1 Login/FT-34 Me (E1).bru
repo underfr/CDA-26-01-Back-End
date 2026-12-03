@@ -1,0 +1,32 @@
+meta {
+  name: FT-34 Me (E1)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.email: eq e1@example.com
+  res.body.managerName: eq Manon Leroy
+}
+
+script:post-response {
+  bru.setVar("e1Id", res.body.id);
+}
+
+tests {
+  test("never returns the password", function () {
+    expect(res.body).to.not.have.property("password");
+    expect(res.body).to.not.have.property("plainPassword");
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: FT-10 Delete a request
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/api/absences/{{ownId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 405
+}
+
+docs {
+  A request is never deleted, it is cancelled (BR-23). The 405 comes from the router: plain JSON, not problem+json.
+}

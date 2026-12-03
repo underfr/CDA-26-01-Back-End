@@ -1,0 +1,41 @@
+meta {
+  name: FT-06 Overlaps an approved request
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/absences
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+body:json {
+  {
+    "absenceType": "{{paidLeave}}",
+    "startDate": "2026-12-18",
+    "endDate": "2026-12-18"
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+  
+  test("business rule message", function () {
+    expect(res.body.detail).to.contain("overlaps");
+  });
+}

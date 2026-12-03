@@ -1,0 +1,35 @@
+meta {
+  name: FT-14 E1 lists only her requests
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/absences
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  // Fixture requests reused by the next requests, found by their start date
+  const find = (start, status) => res.body.member.find((a) => a.startDate === start && a.status === status);
+  bru.setVar("pendingId", find("2026-12-07", "PENDING").id);
+  bru.setVar("approvedId", find("2026-12-18", "APPROVED").id);
+  bru.setVar("rejectedId", find("2026-12-21", "REJECTED").id);
+}
+
+tests {
+  test("every request belongs to E1", function () {
+    const e1Id = bru.getVar("e1Id");
+    expect(res.body.member.length).to.be.above(0);
+    res.body.member.forEach((a) => expect(a.employeeId).to.equal(e1Id));
+  });
+}
