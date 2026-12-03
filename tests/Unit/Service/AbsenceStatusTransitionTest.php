@@ -65,6 +65,9 @@ final class AbsenceStatusTransitionTest extends TestCase
         yield 'UT-ST-08 CANCELLED → REJECTED is forbidden' => [AbsenceStatus::Cancelled, AbsenceStatus::Rejected];
         yield 'UT-ST-08 CANCELLED → PENDING is forbidden' => [AbsenceStatus::Cancelled, AbsenceStatus::Pending];
         yield 'UT-ST-09 PENDING → PENDING is forbidden' => [AbsenceStatus::Pending, AbsenceStatus::Pending];
+        yield 'UT-ST-09 APPROVED → APPROVED is forbidden' => [AbsenceStatus::Approved, AbsenceStatus::Approved];
+        yield 'UT-ST-09 REJECTED → REJECTED is forbidden' => [AbsenceStatus::Rejected, AbsenceStatus::Rejected];
+        yield 'UT-ST-09 CANCELLED → CANCELLED is forbidden' => [AbsenceStatus::Cancelled, AbsenceStatus::Cancelled];
     }
 
     #[DataProvider('forbiddenTransitionProvider')]

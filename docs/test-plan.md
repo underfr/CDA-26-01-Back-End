@@ -77,15 +77,15 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-ST-01 | BR-02 | Nominal | Valider | PENDING → APPROVED | Statut changé, updatedAt = maintenant | À faire |  |
-| UT-ST-02 | BR-03 | Nominal | Refuser | PENDING → REJECTED | Statut changé | À faire |  |
-| UT-ST-03 | BR-04 | Nominal | Annuler une demande en attente | PENDING → CANCELLED | Statut changé | À faire |  |
-| UT-ST-04 | BR-05 | Nominal | Annuler une demande validée | APPROVED → CANCELLED | Statut changé | À faire |  |
-| UT-ST-05 | BR-07 | Erreur | Refuser une demande validée | APPROVED → REJECTED | InvalidStatusTransitionException, statut inchangé | À faire |  |
-| UT-ST-06 | BR-07 | Erreur | Repasser en attente | APPROVED → PENDING | Exception, statut inchangé | À faire |  |
-| UT-ST-07 | BR-06 | Erreur | Sortir de REJECTED | REJECTED → APPROVED / CANCELLED / PENDING | Exception dans les 3 cas | À faire |  |
-| UT-ST-08 | BR-06 | Erreur | Sortir de CANCELLED | CANCELLED → APPROVED / REJECTED / PENDING | Exception dans les 3 cas | À faire |  |
-| UT-ST-09 | BR-07 | Erreur | Transition vers le même statut | PENDING → PENDING | Exception | À faire |  |
+| UT-ST-01 | BR-02 | Nominal | Valider | PENDING → APPROVED | Statut changé, updatedAt = maintenant | OK |  |
+| UT-ST-02 | BR-03 | Nominal | Refuser | PENDING → REJECTED | Statut changé | OK |  |
+| UT-ST-03 | BR-04 | Nominal | Annuler une demande en attente | PENDING → CANCELLED | Statut changé | OK |  |
+| UT-ST-04 | BR-05 | Nominal | Annuler une demande validée | APPROVED → CANCELLED | Statut changé | OK |  |
+| UT-ST-05 | BR-07 | Erreur | Refuser une demande validée | APPROVED → REJECTED | InvalidStatusTransitionException, statut inchangé | OK |  |
+| UT-ST-06 | BR-07 | Erreur | Repasser en attente | APPROVED → PENDING | Exception, statut inchangé | OK |  |
+| UT-ST-07 | BR-06 | Erreur | Sortir de REJECTED | REJECTED → APPROVED / CANCELLED / PENDING | Exception dans les 3 cas | OK |  |
+| UT-ST-08 | BR-06 | Erreur | Sortir de CANCELLED | CANCELLED → APPROVED / REJECTED / PENDING | Exception dans les 3 cas | OK |  |
+| UT-ST-09 | BR-07 | Erreur | Transition vers le même statut | PENDING / APPROVED / REJECTED / CANCELLED → même statut | Exception dans les 4 cas | OK |  |
 
 ### 2.4 `DecisionService` — API-6 / TEST-3
 
@@ -93,14 +93,14 @@
 
 | N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
 |---|---|---|---|---|---|---|---|
-| UT-DE-01 | BR-02, BR-36, BR-38 | Nominal | Validation | APPROVED, sans commentaire | Decision créée (decidedBy = M1, decidedAt = maintenant, APPROVED) ; A1 passe APPROVED ; décision ajoutée à l'historique ; persist() appelé 1 fois | À faire |  |
-| UT-DE-02 | BR-03, BR-37 | Nominal | Refus avec commentaire | REJECTED, « Période chargée » | Decision créée avec le commentaire, A1 passe REJECTED | À faire |  |
-| UT-DE-03 | BR-37 | Erreur | Refus sans commentaire | REJECTED, commentaire null | BusinessRuleException ; persist() jamais appelé ; A1 reste PENDING | À faire |  |
-| UT-DE-04 | BR-37 | Limite | Refus avec un commentaire composé d'espaces | REJECTED, "   " | Même résultat qu'UT-DE-03 | À faire |  |
-| UT-DE-05 | BR-37 | Limite | Validation sans commentaire | APPROVED, null | Acceptée | À faire |  |
-| UT-DE-06 | BR-35, BR-104 | Erreur | Décision sur une demande déjà validée | A1 en APPROVED | Exception (409 côté API), aucune Decision créée | À faire |  |
-| UT-DE-07 | BR-35 | Erreur | Décision sur une demande annulée | A1 en CANCELLED | Exception, aucune Decision créée | À faire |  |
-| UT-DE-08 | BR-41, BR-82 | Erreur | Solde insuffisant *(complémentaire)* | Solde restant 2, daysCount 5 | Exception, A1 reste PENDING | À faire |  |
+| UT-DE-01 | BR-02, BR-36, BR-38 | Nominal | Validation | APPROVED, sans commentaire | Decision créée (decidedBy = M1, decidedAt = maintenant, APPROVED) ; A1 passe APPROVED ; décision ajoutée à l'historique ; persist() appelé 1 fois | OK |  |
+| UT-DE-02 | BR-03, BR-37 | Nominal | Refus avec commentaire | REJECTED, « Période chargée » | Decision créée avec le commentaire, A1 passe REJECTED | OK |  |
+| UT-DE-03 | BR-37 | Erreur | Refus sans commentaire | REJECTED, commentaire null | BusinessRuleException ; persist() jamais appelé ; A1 reste PENDING | OK |  |
+| UT-DE-04 | BR-37 | Limite | Refus avec un commentaire composé d'espaces | REJECTED, "   " | Même résultat qu'UT-DE-03 | OK |  |
+| UT-DE-05 | BR-37 | Limite | Validation sans commentaire | APPROVED, null | Acceptée | OK |  |
+| UT-DE-06 | BR-35, BR-104 | Erreur | Décision sur une demande déjà validée | A1 en APPROVED | Exception (409 côté API), aucune Decision créée | OK |  |
+| UT-DE-07 | BR-35 | Erreur | Décision sur une demande annulée | A1 en CANCELLED | Exception, aucune Decision créée | OK |  |
+| UT-DE-08 | BR-41, BR-82 | Erreur | Solde insuffisant *(complémentaire)* | Solde restant 2, daysCount 5 | Exception, A1 reste PENDING | À faire | Dépend d'API-9 (soldes) |
 
 ### 2.5 `AbsenceVoter` — SEC-3 / TEST-4
 
@@ -376,8 +376,8 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 |---|---|---|---|---|---|
 | `WorkingDaysCalculator` | API-3 / TEST-2 | 7 | 7 | 0 | 0 |
 | `AbsenceRequestService` | API-2 / TEST-2 | 14 | 14 | 0 | 0 |
-| `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 9 | 0 | 0 |
-| `DecisionService` | API-6 / TEST-3 | 8 | 8 | 0 | 0 |
+| `AbsenceStatusTransition` | API-5 / TEST-3 | 9 | 0 | 9 | 0 |
+| `DecisionService` | API-6 / TEST-3 | 8 | 1 | 7 | 0 |
 | `AbsenceVoter` | SEC-3 / TEST-4 | 21 | 21 | 0 | 0 |
 | `UserChecker et entités` | SEC-1 / DATA-1 / DATA-2 | 7 | 1 | 6 | 0 |
 | `UserPasswordHasherProcessor` | SEC-5 | 4 | 0 | 4 | 0 |
@@ -387,7 +387,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `MeProvider` | API-0 | 2 | 0 | 2 | 0 |
 | Tests fonctionnels (Bruno) | — | 41 | 28 | 13 | 0 |
 | Revue de code | — | 4 | 4 | 0 | 0 |
-| **Total** |  | **137** | **104** | **33** | **0** |
+| **Total** |  | **137** | **88** | **49** | **0** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
@@ -428,6 +428,7 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | UT-ME-01 / 02, FT-34 / 35 | Ajouté | 02/12/2026 | Endpoint GET /api/me (API-0), absent du plan initial |
 | FT-36 à 39 | Ajouté | 02/12/2026 | Création, désactivation, suppression refusée et manager invalide vérifiés de bout en bout (SEC-5) |
 | AS-11, FT-40 / 41 | Ajouté | 02/12/2026 | Décision d'équipe : l'administrateur ne peut ni se désactiver ni retirer son propre ROLE_ADMIN, pour ne pas bloquer la gestion des comptes |
+| UT-ST-09 | Modifié | 03/12/2026 | Élargi à APPROVED, REJECTED et CANCELLED → même statut, pour couvrir les 12 transitions interdites (TEST-3) |
 
 ### Conclusion
 
@@ -443,3 +444,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | 02/12/2026 | SEC-1 | UT-US-03 / 04 : contrôle déplacé dans checkPostAuth() (pas d'énumération de comptes) ; ajout d'UT-US-05 et UT-US-06 |
 | 02/12/2026 | API-0 | Ajout d'UT-ME-01 / 02 (MeProvider) et de FT-34 / 35 (GET /api/me) ; synthèse mise à jour (UT-US-05 / 06 en OK) |
 | 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 41 et de l'hypothèse AS-11 |
+| 03/12/2026 | TEST-3 | UT-ST-01 à 09 et UT-DE-01 à 07 en OK ; UT-ST-09 élargi aux 4 statuts ; UT-DE-08 en attente des soldes (API-9) |
