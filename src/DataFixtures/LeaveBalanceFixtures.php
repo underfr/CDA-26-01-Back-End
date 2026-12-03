@@ -13,7 +13,8 @@ use Doctrine\Persistence\ObjectManager;
  * Demo leave balances for 2026: paid leave and RTT, the two types deducted from the balance (BR-74).
  *
  * Every account except the administrator gets one balance per type (BR-19, BR-80).
- * The days taken match the approved requests of AbsenceFixtures, so balances and requests agree.
+ * The days of the approved requests are deducted later by AbsenceFixtures, through DecisionService,
+ * so they start at 0 here. Only E3 has days taken before the requests of the demo.
  */
 class LeaveBalanceFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -28,16 +29,16 @@ class LeaveBalanceFixtures extends Fixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
-        // account => [paid leave days taken, RTT days taken]
+        // account => [paid leave days already taken, RTT days already taken]
         $daysTaken = [
             'HR1' => [0, 0],
             'HR2' => [0, 0],
             'M2' => [0, 0],
-            'M1' => [3, 0], // approved paid leave from 28/12 to 30/12
-            'E1' => [0, 1], // approved RTT on 18/12
+            'M1' => [0, 0],
+            'E1' => [0, 0],
             'E2' => [0, 0],
-            'E3' => [23, 0], // only 2 days left: shows the refusal for insufficient balance (BR-82)
-            'E4' => [0, 1], // approved RTT on 24/12
+            'E3' => [23, 0], // taken earlier in the year: only 2 days left, shows the refusal for insufficient balance (BR-82)
+            'E4' => [0, 0],
             'E5' => [0, 0],
         ];
 

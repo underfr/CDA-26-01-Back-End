@@ -13,6 +13,7 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use App\Service\AbsenceStatusTransition;
+use App\Service\LeaveBalanceService;
 
 /**
  * Demo absence requests in every status, with their decisions.
@@ -24,12 +25,12 @@ class AbsenceFixtures extends Fixture implements DependentFixtureInterface
         private readonly WorkingDaysCalculator $workingDaysCalculator,
         private readonly AbsenceStatusTransition $statusTransition,
         private readonly DecisionService $decisionService,
-    ) {
-    }
+        private readonly LeaveBalanceService $leaveBalanceService,
+    ) {}
 
     public function getDependencies(): array
     {
-        return [UserFixtures::class, AbsenceTypeFixtures::class];
+        return [UserFixtures::class, AbsenceTypeFixtures::class, LeaveBalanceFixtures::class];
     }
 
     public function load(ObjectManager $manager): void
@@ -81,7 +82,12 @@ class AbsenceFixtures extends Fixture implements DependentFixtureInterface
 
         if ($status !== $absence->getStatus()) {
             // Cancelled while pending, or approved then cancelled by HR
+            $wasApproved = AbsenceStatus::Approved === $absence->getStatus();
             $this->statusTransition->apply($absence, $status);
+
+            if ($wasApproved) {
+                $this->leaveBalanceService->credit($absence); // the approval deducted its days (BR-84)
+            }
         }
 
         $manager->persist($absence);
