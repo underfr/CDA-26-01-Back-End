@@ -35,4 +35,10 @@ final class HomeController extends AbstractController
     {
         return $this->render('admin/users.html.twig');
     }
+
+    #[Route('/absence-types', name: 'app_absence_types', methods: ['GET'])]
+    public function absenceTypes(): Response
+    {
+        return $this->render('absence_type/index.html.twig');
+    }
 }

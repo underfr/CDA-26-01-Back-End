@@ -51,6 +51,24 @@ final class HomeControllerTest extends WebTestCase
         self::assertSelectorExists('header [data-role="ROLE_ADMIN"][hidden] a[href="/admin/users"]');
     }
 
+    public function testAbsenceTypesPageIsDisplayed(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/absence-types');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-absence-types] [data-state="loading"]');
+        self::assertSelectorExists('form[data-type-form] input[name="code"][maxlength="20"]');
+        self::assertSelectorExists('form[data-type-form] input[name="label"]');
+        self::assertSelectorExists('form[data-type-form] input[name="deductsFromBalance"][type="checkbox"]');
+        self::assertSelectorExists('table [data-type-list]');
+        // The code cannot be changed after creation (BR-71): the edit dialog has no code field
+        self::assertSelectorExists('dialog form[data-edit-form] input[name="label"]');
+        self::assertSelectorNotExists('dialog form[data-edit-form] [name="code"]');
+        // The header link is shown to HR only, once the profile is loaded
+        self::assertSelectorExists('header [data-role="ROLE_HR"][hidden] a[href="/absence-types"]');
+    }
+
     public function testLoginPageIsDisplayed(): void
     {
         $client = static::createClient();
