@@ -47,6 +47,10 @@ final class HomeControllerTest extends WebTestCase
         self::assertSelectorExists('form[data-user-form] select[name="role"]');
         self::assertSelectorExists('form[data-user-form] select[name="manager"]');
         self::assertSelectorExists('table [data-user-list]');
+        // Edit dialog (FRONT-7): same fields, but the password is optional (empty = unchanged)
+        self::assertSelectorExists('dialog form[data-edit-form] select[name="role"]');
+        self::assertSelectorExists('dialog form[data-edit-form] select[name="manager"]');
+        self::assertSelectorExists('dialog form[data-edit-form] input[name="plainPassword"]:not([required])');
         // The header link is shown to the administrator only, once the profile is loaded
         self::assertSelectorExists('header [data-role="ROLE_ADMIN"][hidden] a[href="/admin/users"]');
     }
