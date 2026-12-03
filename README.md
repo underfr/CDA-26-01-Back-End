@@ -353,6 +353,17 @@ vers `dev` et `main` — voir [`.github/workflows/`](.github/workflows/).
 Pour utiliser la collection Bruno, ouvrir le dossier `bruno/` dans [Bruno](https://www.usebruno.com/),
 sélectionner l'environnement `local`, puis lancer d'abord la requête **Login**.
 
+## Choix techniques
+
+| Sujet | Choix | Pourquoi |
+|---|---|---|
+| Back-end | Symfony 8.1 + API Platform 5 | API REST documentée (OpenAPI) et sécurisée sans code d'infrastructure |
+| Base de données | MySQL 8.4 + Doctrine ORM, migrations | Base demandée ; le schéma évolue uniquement par migrations |
+| Authentification | JWT (lexik/jwt-authentication-bundle), durée de vie 1 h | API sans état, consommée par le front en JavaScript |
+| Front-end | Twig + AssetMapper + JavaScript natif, Tailwind CSS 4 + DaisyUI 5 | Pas de Node ni de build : les pages appellent l'API avec le token |
+| Tests | PHPUnit (unitaires) + collection Bruno (fonctionnels) | Voir le plan de tests |
+| Erreurs | `application/problem+json` | Un seul format pour toutes les erreurs de l'API |
+
 ## Workflow Git
 
 | Branche | Rôle |
@@ -360,6 +371,10 @@ sélectionner l'environnement `local`, puis lancer d'abord la requête **Login**
 | `main` | Code stable, prêt à être livré |
 | `dev` | Branche d'intégration |
 | `feature/*` | Une branche par fonctionnalité, fusionnée dans `dev` par une pull request relue |
+
+Les branches `main` et `dev` sont protégées (rulesets GitHub) : pull request obligatoire avec
+une approbation, CI `tests` et `branch-policy` au vert, ni force push ni suppression.
+Le modèle de pull request (`.github/pull_request_template.md`) rappelle la Definition of Done.
 
 Les messages de commit suivent la convention [Conventional Commits](https://www.conventionalcommits.org/fr/)
 (`feat:`, `fix:`, `docs:`, `test:`…).
