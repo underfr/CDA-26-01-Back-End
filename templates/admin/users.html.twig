@@ -32,38 +32,7 @@
                     <div role="alert" class="alert alert-error alert-soft" data-form-error hidden></div>
                     <div role="alert" class="alert alert-success alert-soft" data-form-success hidden></div>
 
-                    <fieldset class="fieldset">
-                        <label class="label" for="firstName">Prénom</label>
-                        <input class="input w-full" id="firstName" name="firstName" maxlength="50" autocomplete="off" required>
-                        <p class="text-error text-sm" data-field-error="firstName" hidden></p>
-
-                        <label class="label mt-2" for="lastName">Nom</label>
-                        <input class="input w-full" id="lastName" name="lastName" maxlength="50" autocomplete="off" required>
-                        <p class="text-error text-sm" data-field-error="lastName" hidden></p>
-
-                        <label class="label mt-2" for="email">Email</label>
-                        <input class="input w-full" type="email" id="email" name="email" maxlength="180" autocomplete="off" required>
-                        <p class="text-error text-sm" data-field-error="email" hidden></p>
-
-                        <label class="label mt-2" for="plainPassword">Mot de passe (8 caractères minimum)</label>
-                        <input class="input w-full" type="password" id="plainPassword" name="plainPassword" minlength="8" autocomplete="new-password" required>
-                        <p class="text-error text-sm" data-field-error="plainPassword" hidden></p>
-
-                        <label class="label mt-2" for="role">Rôle</label>
-                        <select class="select w-full" id="role" name="role">
-                            <option value="">Salarié</option>
-                            <option value="ROLE_MANAGER">Manager</option>
-                            <option value="ROLE_HR">RH</option>
-                            <option value="ROLE_ADMIN">Admin</option>
-                        </select>
-                        <p class="text-error text-sm" data-field-error="roles" hidden></p>
-
-                        <label class="label mt-2" for="manager">Manager</label>
-                        <select class="select w-full" id="manager" name="manager">
-                            <option value="">Aucun (demandes traitées par les RH)</option>
-                        </select>
-                        <p class="text-error text-sm" data-field-error="manager" hidden></p>
-                    </fieldset>
+                    {{ include('admin/_account_fields.html.twig', {prefix: 'new', editing: false}) }}
 
                     <button type="submit" class="btn btn-primary mt-2">
                         <span class="loading loading-spinner loading-sm" data-form-loading hidden></span>
@@ -77,6 +46,7 @@
                     <h1 class="card-title text-2xl">Comptes</h1>
 
                     <div role="alert" class="alert alert-error alert-soft" data-list-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-list-success hidden></div>
 
                     <div class="overflow-x-auto">
                         <table class="table">
@@ -85,7 +55,6 @@
                                 <th>Compte</th>
                                 <th>Rôle</th>
                                 <th>Manager</th>
-                                <th>Statut</th>
                                 <th><span class="sr-only">Actions</span></th>
                             </tr>
                             </thead>
@@ -100,18 +69,40 @@
         <template data-user-row>
             <tr>
                 <td>
-                    <div class="font-medium whitespace-nowrap" data-name></div>
+                    <div class="font-medium whitespace-nowrap">
+                        <span data-name></span>
+                        <span class="badge badge-soft badge-neutral badge-sm" data-inactive hidden>Désactivé</span>
+                    </div>
                     <div class="text-sm text-base-content/70 break-all" data-email></div>
                 </td>
                 <td data-account-role></td>
                 <td class="whitespace-nowrap" data-manager></td>
-                <td><span class="badge badge-soft" data-status></span></td>
                 <td>
-                    <div class="flex justify-end">
+                    <div class="flex justify-end gap-2">
+                        <button type="button" class="btn btn-outline btn-sm" data-edit>Modifier</button>
                         <button type="button" class="btn btn-outline btn-sm" data-toggle hidden></button>
                     </div>
                 </td>
             </tr>
         </template>
+
+        {# Modification d'un compte : mêmes champs que la création, mot de passe facultatif #}
+        <dialog class="modal" data-edit-dialog>
+            <form class="modal-box" data-edit-form novalidate>
+                <h3 class="text-lg font-bold">Modifier le compte de <span data-edit-name></span></h3>
+
+                <div role="alert" class="alert alert-error alert-soft mt-2" data-form-error hidden></div>
+
+                {{ include('admin/_account_fields.html.twig', {prefix: 'edit', editing: true}) }}
+
+                <div class="modal-action">
+                    <button type="button" class="btn" data-edit-close>Retour</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+            <form method="dialog" class="modal-backdrop">
+                <button>Fermer</button>
+            </form>
+        </dialog>
     </div>
 {% endblock %}
