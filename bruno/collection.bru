@@ -1,0 +1,15 @@
+headers {
+  Accept: application/ld+json
+}
+
+docs {
+  # Leave management API (DOC-2)
+
+  Run it on a database loaded with the fixtures: `symfony console doctrine:fixtures:load -n`.
+
+  - **1 Login**: logs in the demo accounts and keeps their tokens in runtime variables (token_e1, token_m1...).
+  - **2 Allowed**: what each role may do. Every request it creates is cancelled, so the collection can be run again.
+  - **3 Denied**: 401, 403, 404, 405, 409 and 422 cases.
+
+  FT-xx refers to docs/test-plan.md.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Reject without a comment
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{pendingId}}/decision
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_m1}}
+}
+
+body:json {
+  {
+    "outcome": "REJECTED"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.detail: eq A comment is required to reject a request.
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

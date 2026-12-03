@@ -1,0 +1,36 @@
+meta {
+  name: FT-27 Decide on an approved request
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{approvedId}}/decision
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_m1}}
+}
+
+body:json {
+  {
+    "outcome": "REJECTED",
+    "comment": "Too late"
+  }
+}
+
+assert {
+  res.status: eq 409
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

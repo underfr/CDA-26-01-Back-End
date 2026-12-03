@@ -1,0 +1,31 @@
+meta {
+  name: FT-25 Active absence types only
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/absence_types?isActive=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar("paidLeave", res.body.member.find((t) => t.code === "PAID_LEAVE")["@id"]);
+}
+
+tests {
+  test("no inactive type", function () {
+    expect(res.body.member.length).to.be.above(0);
+    res.body.member.forEach((t) => expect(t.isActive).to.equal(true));
+    expect(res.body.member.map((t) => t.code)).to.not.include("TRAINING");
+  });
+}

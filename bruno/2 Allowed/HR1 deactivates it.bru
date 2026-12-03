@@ -1,0 +1,36 @@
+meta {
+  name: HR1 deactivates it
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/api/absence_types/{{typeId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/merge-patch+json
+}
+
+auth:bearer {
+  token: {{token_hr1}}
+}
+
+body:json {
+  {
+    "isActive": false,
+    "code": "IGNORED"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.isActive: eq false
+  res.body.code: eq {{typeCode}}
+}
+
+docs {
+  A type is deactivated, never deleted (BR-72). The code cannot change.
+}

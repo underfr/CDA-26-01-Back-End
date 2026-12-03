@@ -1,0 +1,26 @@
+meta {
+  name: FT-16 HR1 lists every request
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/absences
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_hr1}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("requests from both teams and from HR", function () {
+    const names = res.body.member.map((a) => a.employeeName);
+    ["Emma Moreau", "Eva Laurent", "Hugo Bernard"].forEach((n) => expect(names).to.include(n));
+  });
+}

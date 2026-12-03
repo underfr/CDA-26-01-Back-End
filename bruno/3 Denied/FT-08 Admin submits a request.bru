@@ -1,0 +1,37 @@
+meta {
+  name: FT-08 Admin submits a request
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/absences
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_adm}}
+}
+
+body:json {
+  {
+    "absenceType": "{{paidLeave}}",
+    "startDate": "2027-03-01",
+    "endDate": "2027-03-02"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}
