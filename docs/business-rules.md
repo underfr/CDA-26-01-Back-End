@@ -31,7 +31,7 @@ Les numéros vont par domaine, avec des trous pour en ajouter : 01-23 demandes, 
 |---|---|---|
 | Salarié | `ROLE_USER` | Se connecter ; consulter son profil ; déposer une demande ; suivre ses demandes, leur statut et l'historique des décisions ; annuler une demande tant qu'elle n'est pas validée |
 | Manager | `ROLE_MANAGER` | Tout ce que fait un salarié ; consulter les demandes de son équipe ; valider ou refuser les demandes en attente de son équipe |
-| RH | `ROLE_HR` | Tout ce que fait un salarié ; consulter toutes les demandes ; valider ou refuser toute demande en attente, sauf les siennes ; annuler toute demande, y compris validée ; gérer les types d'absence |
+| RH | `ROLE_HR` | Tout ce que fait un salarié ; consulter toutes les demandes ; valider ou refuser toute demande en attente, sauf les siennes ; annuler toute demande, y compris validée ; gérer les types d'absence ; consulter et corriger les soldes *(complémentaire)* |
 | Administrateur | `ROLE_ADMIN` | Gérer les comptes (créer, modifier, désactiver) ; ne dépose ni ne traite aucune demande d'absence |
 
 Un manager et un RH sont aussi des salariés : ils déposent leurs propres demandes, traitées par un autre valideur (BR-33, BR-34).
@@ -156,7 +156,8 @@ Ces règles décrivent les fonctionnalités complémentaires (API-9 à API-11). 
 | BR-83 | La validation augmente les jours pris. | 🟡 |
 | BR-84 | L'annulation d'une demande validée recrédite ses jours. | 🟡 |
 | BR-85 | Une demande est comptée sur l'année de sa date de début. | 🟡 |
-| BR-86 | Seuls les RH créent et ajustent les soldes. | 🟡 |
+| BR-86 | Les soldes sont attribués automatiquement (BR-87, AS-12). Seuls les RH peuvent corriger les jours acquis d'un solde, sans descendre sous les jours pris. | 🟡 |
+| BR-87 | Les soldes de l'année sont créés automatiquement : à la création d'un compte, et pour tous les comptes actifs au changement d'année. L'administrateur n'en a pas (BR-19). Un solde existant n'est jamais écrasé. | 🟡 |
 | BR-90 | Le calendrier partagé montre les absences APPROVED, selon le périmètre de l'utilisateur. | 🟡 |
 | BR-91 | Le calendrier n'affiche que le nom, le type et les dates. | 🟡 |
 | BR-92 | L'export paie est réservé aux RH et contient les absences APPROVED du mois. | 🟡 |
@@ -191,6 +192,7 @@ Le cahier des charges ne tranche pas ces points ; l'équipe a fait ces choix.
 | AS-09 | Le valideur est déterminé au moment de la décision, d'après le manager actuel de l'auteur. | Un changement de manager s'applique aux demandes déjà en attente. |
 | AS-10 | « Aujourd'hui » s'évalue dans le fuseau Europe/Paris. | BR-13 ne dépend pas du fuseau du serveur. |
 | AS-11 | L'administrateur ne peut ni désactiver son propre compte ni retirer son propre `ROLE_ADMIN` (403). | Il reste toujours un administrateur actif. |
+| AS-12 | Les droits annuels (25 jours de congés payés, 10 RTT) sont attribués en une fois, en début d'année ou à la création du compte. | Pas d'acquisition mensuelle, de prorata ni de report : les jours restent des entiers (AS-02). |
 
 ## 11. Priorités
 

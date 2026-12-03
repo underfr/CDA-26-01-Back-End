@@ -232,6 +232,17 @@
 |---|---|---|---|---|---|---|---|
 | UT-AF-01 | BR-100 | Erreur | Un 401 du bundle JWT est mis au format des autres erreurs | Mauvais mot de passe, token absent, invalide, expiré | 401, `application/problem+json`, `WWW-Authenticate: Bearer`, `detail` = message d'origine, dans les 4 cas | OK |  |
 
+### 2.15 `LeaveBalanceAllocator` — API-9 *(complémentaire)*
+
+**Doublures :** Mock LeaveBalanceRepository ; mock EntityManagerInterface
+
+| N° | Règle | Type | Scénario | Données / préconditions | Résultat attendu | Statut | Obtenu |
+|---|---|---|---|---|---|---|---|
+| UT-LA-01 | BR-87, AS-12 | Nominal | Attribution à un salarié | E1, année 2026, aucun solde | 2 soldes créés : PAID_LEAVE 25 et RTT 10, taken 0 | À faire |  |
+| UT-LA-02 | BR-87, BR-19 | Erreur | Pas de solde pour l'administrateur | ADM | Aucun solde créé | À faire |  |
+| UT-LA-03 | BR-87 | Limite | Solde déjà existant | E1 a déjà son solde PAID_LEAVE 2026 | Seul le solde RTT est créé, l'existant n'est pas modifié | À faire |  |
+| UT-LA-04 | BR-74 | Nominal | Seuls les types décomptés | Types SICK_LEAVE et UNPAID_LEAVE existants | Aucun solde pour ces types | À faire |  |
+
 ---
 
 ## 3. Tests fonctionnels (collection Bruno)
@@ -288,6 +299,8 @@ Ces tests couvrent les règles qui dépendent du framework (firewall, sérialisa
 | FT-31 | BR-90, BR-91, AS-06 | Nominal | M1 | `GET /api/calendar?from=2026-12-01&to=2026-12-31` | Fixtures | Uniquement les absences APPROVED de l'équipe ; champs nom, type et dates seulement | À faire |  |
 | FT-32 | BR-92, BR-101 | Erreur | E1 | `GET /api/exports/payroll?month=2026-12` | — | 403 | À faire |  |
 | FT-33 | BR-92 | Nominal | HR1 | `GET /api/exports/payroll?month=2026-12` | Fixtures | 200, Content-Type text/csv | À faire |  |
+| FT-42 | BR-87 | Nominal | ADM, puis le nouveau compte | `POST /api/users`, puis `GET /api/leave_balances` | Compte valide | Le nouveau compte a 2 soldes de l'année : 25 et 10 jours | À faire |  |
+| FT-43 | BR-86 | Erreur | HR1 | `POST /api/leave_balances` | Solde valide | 405 : pas de création manuelle | À faire |  |
 
 ---
 
@@ -362,14 +375,15 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | BR-71 | Code unique en majuscules, libellé obligatoire | UT-AT-01 à 03, FT-23 |
 | BR-72 | Pas de suppression des types | FT-24 |
 | BR-73 | Type désactivé non sélectionnable | UT-AR-06, FT-25 |
-| BR-74 | deductsFromBalance indique si le solde est décompté | UT-LB-04 |
+| BR-74 | deductsFromBalance indique si le solde est décompté | UT-LB-04, UT-LA-04 |
 | BR-80 | Un solde par salarié, type et année *(complémentaire)* | UT-LB-08 |
 | BR-81 | Solde restant = acquis − pris, jamais négatif *(complémentaire)* | UT-LB-03 |
 | BR-82 | Solde suffisant avant validation *(complémentaire)* | UT-DE-08, UT-LB-01 à 03 |
 | BR-83 | Validation : taken augmente *(complémentaire)* | UT-LB-05 |
 | BR-84 | Annulation d'une demande validée : jours recrédités *(complémentaire)* | UT-LB-06 |
 | BR-85 | Demande comptée sur l'année de sa date de début *(complémentaire)* | UT-LB-07 |
-| BR-86 | Seuls les RH créent et ajustent les soldes *(complémentaire)* | FT-30 |
+| BR-86 | Soldes attribués automatiquement ; seuls les RH corrigent les jours acquis *(complémentaire)* | FT-30, FT-43 |
+| BR-87 | Soldes créés à la création d'un compte et au changement d'année *(complémentaire)* | UT-LA-01 à 03, FT-42 |
 | BR-90 | Calendrier : absences APPROVED selon le périmètre *(complémentaire)* | FT-31 |
 | BR-91 | Calendrier : nom, type et dates uniquement *(complémentaire)* | FT-31 |
 | BR-92 | Export paie réservé aux RH, absences APPROVED du mois *(complémentaire)* | UT-PE-01 à 04, FT-32, FT-33 |
@@ -390,6 +404,7 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | AS-09 | Valideur évalué au moment de la décision | UT-VO-21 |
 | AS-10 | Fuseau horaire Europe/Paris pour « aujourd'hui » | UT-AR-13 |
 | AS-11 | L'administrateur ne peut ni désactiver son propre compte ni retirer son propre ROLE_ADMIN | FT-40, FT-41 |
+| AS-12 | Droits annuels attribués en une fois, sans acquisition mensuelle ni prorata *(complémentaire)* | UT-LA-01 |
 
 **Résultat : 81 règles et hypothèses, 81 couvertes, 0 non couverte(s).**
 
@@ -410,22 +425,23 @@ Critère d'acceptation de TEST-1 : **chaque règle a au moins un cas de test.** 
 | `UserPasswordHasherProcessor` | SEC-5 | 4 | 0 | 4 | 0 | 0 |
 | `ValidManagerValidator` | SEC-5 | 8 | 0 | 8 | 0 | 0 |
 | `LeaveBalanceService` | API-9 / TEST-5 | 8 | 8 | 0 | 0 | 0 |
+| `LeaveBalanceAllocator` | API-9 | 4 | 4 | 0 | 0 | 0 |
 | `PayrollExporter` | API-11 | 4 | 4 | 0 | 0 | 0 |
 | `MeProvider` | API-0 | 2 | 0 | 2 | 0 | 0 |
 | `AbsenceCancelProcessor` | API-7 | 2 | 0 | 2 | 0 | 0 |
 | `AbsenceType` | API-1 | 3 | 0 | 3 | 0 | 0 |
 | `AuthenticationFailureListener` | SEC-2 | 1 | 0 | 1 | 0 | 0 |
-| Tests fonctionnels (Bruno) | — | 41 | 4 | 36 | 0 | 1 |
+| Tests fonctionnels (Bruno) | — | 43 | 6 | 36 | 0 | 1 |
 | Revue de code | — | 4 | 0 | 4 | 0 | 0 |
-| **Total** |  | **143** | **17** | **123** | **0** | **3** |
+| **Total** |  | **149** | **23** | **123** | **0** | **3** |
 
 | Répartition (unitaires + fonctionnels) | Cas |
 |---|---|
-| Nominal | 49 |
-| Limite | 24 |
-| Erreur | 66 |
+| Nominal | 52 |
+| Limite | 25 |
+| Erreur | 68 |
 | Socle | 122 |
-| Complémentaire | 17 |
+| Complémentaire | 23 |
 
 ---
 
@@ -464,6 +480,7 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | UT-AF-01 | Ajouté | 03/12/2026 | Format problem+json des 401 (SEC-2) |
 | UT-AR-11 / 12, FT-09 | Abandonné | 03/12/2026 | Modification d'une demande non développée (BR-20 à 22) : on annule puis on redépose |
 | FT-13 | Modifié | 03/12/2026 | Choix de l'équipe : 403 pour une ressource hors périmètre (BR-102) |
+| UT-LA-01 à 04, FT-42 / 43 | Ajouté | 03/12/2026 | Décision d'équipe : les soldes sont attribués automatiquement (BR-87, AS-12) ; les RH ne font plus que les corriger (BR-86) |
 
 ### Conclusion
 
@@ -481,3 +498,4 @@ Nature de l'écart : `Prévu non écrit` · `Ajouté` · `Modifié` · `Abandonn
 | 02/12/2026 | SEC-5 | UT-PW-01 à 04 et UT-MG-01 à 08 en OK ; FT-03 et FT-18 à 21 vérifiés ; ajout de FT-36 à 41 et de l'hypothèse AS-11 |
 | 03/12/2026 | TEST-3 | UT-ST-01 à 09 et UT-DE-01 à 07 en OK ; UT-ST-09 élargi aux 4 statuts ; UT-DE-08 en attente des soldes (API-9) |
 | 03/12/2026 | API-1 à 8, SEC-2 à 4, DOC-2 | UT-WD, UT-AR, UT-VO et UT-AB-01 en OK ; ajout d'UT-CA, UT-AT et UT-AF ; 21 FT en OK par la collection Bruno, FT-28 et FT-29 vérifiés à la main ; RV-01 à 04 en OK ; UT-AR-11 / 12 et FT-09 non réalisés ; statut « Non réalisé » ajouté |
+| 03/12/2026 | API-9 | Attribution automatique des soldes : BR-86 modifiée, ajout de BR-87 et AS-12 ; ajout d'UT-LA-01 à 04 et de FT-42 / 43 |
