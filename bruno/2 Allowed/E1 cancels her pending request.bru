@@ -1,0 +1,20 @@
+meta {
+  name: E1 cancels her pending request
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{ownId}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq CANCELLED
+}

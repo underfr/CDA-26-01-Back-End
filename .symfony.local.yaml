@@ -1,0 +1,4 @@
+# Lancé automatiquement par `symfony serve` : recompile le CSS à chaque modification.
+workers:
+    tailwind:
+        cmd: ['symfony', 'console', 'tailwind:build', '--watch']

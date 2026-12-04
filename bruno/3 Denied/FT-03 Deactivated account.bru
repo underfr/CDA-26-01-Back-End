@@ -1,0 +1,33 @@
+meta {
+  name: FT-03 Deactivated account
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "e5@example.com",
+    "password": "{{password}}"
+  }
+}
+
+assert {
+  res.status: eq 401
+  res.body.detail: eq This account is deactivated.
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

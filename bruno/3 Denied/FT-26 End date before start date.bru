@@ -1,0 +1,38 @@
+meta {
+  name: FT-26 End date before start date
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/absences
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+body:json {
+  {
+    "absenceType": "{{paidLeave}}",
+    "startDate": "2027-03-05",
+    "endDate": "2027-03-01"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.violations[0].propertyPath: eq endDate
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

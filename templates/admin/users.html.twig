@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comptes{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'admin']) }}{% endblock %}
+
+{% block body %}
+    {# Page « Comptes » (administrateur) : assets/admin.js remplit la liste et bascule entre les états #}
+    <div data-admin>
+        <div data-state="loading" class="flex items-center gap-3">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Chargement…</span>
+        </div>
+
+        <div data-state="error" hidden>
+            <div role="alert" class="alert alert-error alert-soft">
+                <span data-error-message></span>
+            </div>
+        </div>
+
+        <div data-state="forbidden" hidden>
+            <div role="alert" class="alert alert-warning alert-soft">
+                <span>Cette page est réservée à l'administrateur.</span>
+            </div>
+        </div>
+
+        <div data-state="ready" class="grid gap-6 lg:grid-cols-3" hidden>
+            <section class="card bg-base-100 shadow-sm self-start">
+                <form class="card-body" data-user-form novalidate>
+                    <h2 class="card-title">Nouveau compte</h2>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-form-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-form-success hidden></div>
+
+                    {{ include('admin/_account_fields.html.twig', {prefix: 'new', editing: false}) }}
+
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <span class="loading loading-spinner loading-sm" data-form-loading hidden></span>
+                        Créer le compte
+                    </button>
+                </form>
+            </section>
+
+            <section class="card bg-base-100 shadow-sm self-start lg:col-span-2">
+                <div class="card-body">
+                    <h1 class="card-title text-2xl">Comptes</h1>
+
+                    <div role="alert" class="alert alert-error alert-soft" data-list-error hidden></div>
+                    <div role="alert" class="alert alert-success alert-soft" data-list-success hidden></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Compte</th>
+                                <th>Rôle</th>
+                                <th>Manager</th>
+                                <th><span class="sr-only">Actions</span></th>
+                            </tr>
+                            </thead>
+                            <tbody data-user-list></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# Une ligne du tableau, clonée par assets/admin.js pour chaque compte #}
+        <template data-user-row>
+            <tr>
+                <td>
+                    <div class="font-medium whitespace-nowrap">
+                        <span data-name></span>
+                        <span class="badge badge-soft badge-neutral badge-sm" data-inactive hidden>Désactivé</span>
+                    </div>
+                    <div class="text-sm text-base-content/70 break-all" data-email></div>
+                </td>
+                <td data-account-role></td>
+                <td class="whitespace-nowrap" data-manager></td>
+                <td>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" class="btn btn-outline btn-sm" data-edit>Modifier</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-toggle hidden></button>
+                    </div>
+                </td>
+            </tr>
+        </template>
+
+        {# Modification d'un compte : mêmes champs que la création, mot de passe facultatif #}
+        <dialog class="modal" data-edit-dialog>
+            <form class="modal-box" data-edit-form novalidate>
+                <h3 class="text-lg font-bold">Modifier le compte de <span data-edit-name></span></h3>
+
+                <div role="alert" class="alert alert-error alert-soft mt-2" data-form-error hidden></div>
+
+                {{ include('admin/_account_fields.html.twig', {prefix: 'edit', editing: true}) }}
+
+                <div class="modal-action">
+                    <button type="button" class="btn" data-edit-close>Retour</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+            <form method="dialog" class="modal-backdrop">
+                <button>Fermer</button>
+            </form>
+        </dialog>
+    </div>
+{% endblock %}

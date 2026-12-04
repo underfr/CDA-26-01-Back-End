@@ -1,0 +1,32 @@
+meta {
+  name: FT-12 Decision history of a request
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/absences/{{rejectedId}}/decisions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.member[0].outcome: eq REJECTED
+  res.body.member[0].decidedByName: eq Manon Leroy
+}
+
+script:post-response {
+  bru.setVar("decisionIri", res.body.member[0]["@id"]);
+}
+
+tests {
+  test("oldest first", function () {
+    const dates = res.body.member.map((d) => d.decidedAt);
+    expect(dates).to.deep.equal([...dates].sort());
+  });
+}

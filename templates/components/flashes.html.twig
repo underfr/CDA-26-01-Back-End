@@ -1,0 +1,8 @@
+{# Messages flash ($this->addFlash('success', '...') dans un contrôleur) #}
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <div role="alert" class="alert alert-{{ type in ['success', 'error', 'warning', 'info'] ? type : 'info' }} mb-4">
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+{% endfor %}

@@ -1,0 +1,23 @@
+meta {
+  name: FT-24 Delete an absence type
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/api/absence_types/{{typeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_hr1}}
+}
+
+assert {
+  res.status: eq 405
+}
+
+docs {
+  A type is deactivated, never deleted (BR-72).
+}

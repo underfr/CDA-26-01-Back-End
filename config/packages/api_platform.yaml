@@ -1,7 +1,23 @@
 api_platform:
-    title: Hello API Platform
+    title: Leave management API
+    description: |
+        API of the leave management application (CDA 26-01).
+
+        **Authentication**: call `POST /api/login` with an email and a password, then click **Authorize**
+        and paste the token. Every other route requires it.
+
+        **Errors** use the `application/problem+json` format:
+        401 missing, invalid or expired token; 403 role or scope not allowed; 404 unknown resource;
+        409 request already processed; 422 invalid data (`violations` lists each field) or business rule broken (`detail`).
     version: 1.0.0
     defaults:
         stateless: true
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']
+    swagger:
+        # Bearer scheme required by every operation, so Swagger's "Authorize" button sends the token
+        http_auth:
+            JWT:
+                scheme: bearer
+                bearerFormat: JWT
+        persist_authorization: true

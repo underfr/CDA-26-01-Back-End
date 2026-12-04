@@ -1,0 +1,36 @@
+meta {
+  name: E1 submits a request
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/absences
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+body:json {
+  {
+    "absenceType": "{{paidLeave}}",
+    "startDate": "2027-03-01",
+    "endDate": "2027-03-02"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq PENDING
+}
+
+script:post-response {
+  bru.setVar("ownId", res.body.id);
+}

@@ -1,0 +1,24 @@
+meta {
+  name: HR1 cancels the approved request
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/absences/{{newId}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_hr1}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq CANCELLED
+}
+
+docs {
+  BR-05: only HR cancels an approved request. Also frees the dates for the next run.
+}

@@ -1,0 +1,36 @@
+meta {
+  name: FT-22 E1 creates an absence type
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/absence_types
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+auth:bearer {
+  token: {{token_e1}}
+}
+
+body:json {
+  {
+    "code": "NOT_ALLOWED",
+    "label": "Not allowed"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

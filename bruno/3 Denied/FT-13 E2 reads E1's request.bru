@@ -1,0 +1,29 @@
+meta {
+  name: FT-13 E2 reads E1's request
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/absences/{{rejectedId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_e2}}
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("problem+json error", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}
+
+docs {
+  The team chose 403 rather than 404 for a resource outside the user's scope (BR-102).
+}
